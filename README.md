@@ -6,8 +6,8 @@ Addons by **Neill83** for **World of Warcraft: Forever** (Interface 16001).
 
 | Addon (folder) | Version | What it does | Command |
 |---|---|---|---|
-| [Ultimate Combat](#ultimate-combat-beta) (`UltimateCombat`) | 0.6.3-beta | Shared combat features for the class modules | `/uc` |
-| [Ultimate Warrior](#ultimate-warrior) (`UltimateWarrior`) | 2.3.14 | Warrior module | `/uw` |
+| [Ultimate Combat](#ultimate-combat-beta) (`UltimateCombat`) | 0.6.4-beta | Shared combat features for the class modules | `/uc` |
+| [Ultimate Warrior](#ultimate-warrior) (`UltimateWarrior`) | 2.3.15 | Warrior module | `/uw` |
 | [Ultimate Rogue](#ultimate-rogue-beta) (`UltimateRogue`) | 0.2.3-beta | Rogue module | `/ur` |
 | [Ultimate BGs](#ultimate-bgs-beta) (`Ultimate Battlegrounds`) | 0.2.1-beta | Battleground helper | `/ubg` |
 | [Ultimate Quest](#ultimate-quest) (`UltimateQuest`) | 2.11.0 | Quest information on map and tooltips | `/uq` |

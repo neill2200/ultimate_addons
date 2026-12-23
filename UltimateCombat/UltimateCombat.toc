@@ -12,7 +12,7 @@
 ## Notes-zhCN: Ultimate Warrior 与 Ultimate Rogue 的公共核心（World of Warcraft: Forever）：战斗文字、武器技能、升级横幅和设置窗口。请同时安装你职业的模块。
 ## Notes-zhTW: Ultimate Warrior 與 Ultimate Rogue 的共用核心（World of Warcraft: Forever）：戰鬥文字、武器技能、升級橫幅和設定視窗。請同時安裝你職業的模組。
 ## Author: Neill83
-## Version: 0.6.3-beta
+## Version: 0.6.4-beta
 ## IconTexture: Interface\AddOns\UltimateCombat\Media\Icon
 ## SavedVariables: UltimateCombatDB
 

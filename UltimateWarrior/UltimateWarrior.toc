@@ -13,7 +13,7 @@
 ## Notes-zhTW: World of Warcraft: Forever 戰士整合工具：技能提醒、戰鬥文字等。
 ## Notes-caES: Eina tot en un per a guerrers a World of Warcraft: Forever: avisos d'habilitats, text de combat i més.
 ## Author: Neill83
-## Version: 2.3.14
+## Version: 2.3.15
 ## IconTexture: Interface\AddOns\UltimateWarrior\Media\Icon
 ## OptionalDeps: UltimateCombat
 ## Group: UltimateCombat

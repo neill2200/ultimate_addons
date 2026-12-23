@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.4-beta
 
 ### Added
 - **Weapon skill: ranged weapon bar.** A bar as big as the main hand's for your bow, gun, crossbow, thrown weapon or wand. It shows on its own: it comes up only when your ranged skill goes up (melee skill-ups don't bring it up, and a ranged skill-up doesn't bring up the melee bars), and fades after "Hide after" like the others. It sits below the off-hand bar, above Defense. New option "Show ranged weapon" (on by default). `/uc skills` lists the ranged skill too.

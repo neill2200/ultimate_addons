@@ -22,7 +22,7 @@
 local ADDON_NAME, UC = ...
 _G.UltimateCombat = UC
 
-UC.version = "0.6.3-beta"
+UC.version = "0.6.4-beta"
 -- Version of the interface class modules talk to. A class module says which
 -- version it was written for (info.api); it works if that is between
 -- API_MIN and API. Add new functions instead of changing existing ones, and
