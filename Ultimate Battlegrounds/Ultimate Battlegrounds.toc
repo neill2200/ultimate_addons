@@ -1,0 +1,39 @@
+## Interface: 16001
+## Title: |cffe6cc80Ultimate BGs|r |cffff8000(Beta)|r
+## Notes: Battleground helper for World of Warcraft: Forever: queue alerts, match timer, your match stats, objective alerts, flag carriers and base timers. Settings window in the Ultimate Combat style (/ubg).
+## Author: Neill83
+## Version: 0.2.1-beta
+## IconTexture: Interface\AddOns\Ultimate Battlegrounds\Media\Icon
+## SavedVariables: UltimateBattlegroundsDB
+
+# Interface 16001 = World of Warcraft: Forever client.
+# Works on its own; it does not need Ultimate Combat.
+# Addon emblem: Media\Logo, MinimapIcon, Icon. The other icons are still placeholders.
+
+Locales.lua
+Locales\deDE.lua
+Locales\frFR.lua
+Locales\esES.lua
+Locales\itIT.lua
+Locales\ptBR.lua
+Locales\ruRU.lua
+Locales\koKR.lua
+Locales\zhCN.lua
+Locales\zhTW.lua
+Locales\caES.lua
+Core.lua
+Features\MinimapButton.lua
+Features\Splash.lua
+Features\QueueAlert.lua
+Features\MatchTimer.lua
+Features\Score.lua
+Features\WinTimer.lua
+Features\Wallet.lua
+Features\Gear.lua
+Features\MatchStats.lua
+Features\Objectives.lua
+Features\Tweaks.lua
+Features\MapWindow.lua
+Settings.lua
+Changelog.lua
+Features\LogWindow.lua

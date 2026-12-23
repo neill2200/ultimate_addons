@@ -1,0 +1,9 @@
+## Interface: 16001
+## Title: Ultimate Panel: Time
+## Notes: Local and server time on the Ultimate Panel. Module of Ultimate Panel: disable it here to remove the feature.
+## Author: Neill83
+## Version: 2.4.2
+## Dependencies: UltimatePanel
+## IconTexture: Interface\AddOns\UltimatePanel\Icon
+
+Time.lua

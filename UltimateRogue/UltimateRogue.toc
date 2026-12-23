@@ -1,0 +1,33 @@
+## Interface: 16001
+## Title: |cfffff569Ultimate Rogue|r |cffff8000(Beta)|r
+## Notes: All-in-one toolkit for Rogues in World of Warcraft: Forever: ability alerts, combo points with energy bar, combat text, weapon skill, level-up banner, poison reminder and more.
+## Notes-deDE: All-in-one-Werkzeug für Schurken in World of Warcraft: Forever: Fähigkeiten-Hinweise, Combopunkte mit Energieleiste, Kampftext, Waffenfertigkeit, Stufenaufstieg-Banner, Gift-Erinnerung und mehr.
+## Notes-frFR: Boîte à outils tout-en-un pour voleurs dans World of Warcraft: Forever : alertes de techniques, points de combo avec barre d'énergie, texte de combat, compétence d'arme, bannière de niveau supérieur, rappel de poison et plus.
+## Notes-esES: Herramienta todo en uno para pícaros en World of Warcraft: Forever: alertas de habilidades, puntos de combo con barra de energía, texto de combate, habilidad con armas, banner de subida de nivel, recordatorio de venenos y más.
+## Notes-esMX: Herramienta todo en uno para pícaros en World of Warcraft: Forever: alertas de habilidades, puntos de combo con barra de energía, texto de combate, habilidad con armas, banner de subida de nivel, recordatorio de venenos y más.
+## Notes-itIT: Strumento tutto in uno per ladri in World of Warcraft: Forever: avvisi delle abilità, punti combo con barra dell'energia, testo di combattimento, abilità con le armi, banner di passaggio di livello, promemoria dei veleni e altro.
+## Notes-ptBR: Ferramenta completa para ladinos no World of Warcraft: Forever: alertas de habilidades, pontos de combo com barra de energia, texto de combate, habilidade com armas, banner de nível, lembrete de venenos e mais.
+## Notes-ruRU: Набор инструментов для разбойников в World of Warcraft: Forever: оповещения способностей, очки серии с полосой энергии, текст боя, навык владения оружием, баннер повышения уровня, напоминание о ядах и многое другое.
+## Notes-koKR: World of Warcraft: Forever 도적을 위한 올인원 도구: 기술 알림, 에너지 바가 있는 연계 점수, 전투 문자, 무기 숙련도, 레벨 업 배너, 독 알림 등.
+## Notes-zhCN: World of Warcraft: Forever 潜行者一体化工具：技能提醒、带能量条的连击点、战斗文字、武器技能、升级横幅、毒药提醒等。
+## Notes-zhTW: World of Warcraft: Forever 盜賊整合工具：技能提醒、附能量條的連擊點、戰鬥文字、武器技能、升級橫幅、毒藥提醒等。
+## Author: Neill83
+## Version: 0.2.3-beta
+## IconTexture: Interface\AddOns\UltimateRogue\Media\Icon
+## OptionalDeps: UltimateCombat
+## Group: UltimateCombat
+## SavedVariables: UltimateRogueDB
+
+# Interface 16001 = World of Warcraft: Forever client.
+# Class module of Ultimate Combat, uses it for characters of this class
+# (without Ultimate Combat it only shows a note where to download it).
+# The shared features (combat text, weapon skill, level-up banner, settings
+# window) are in the UltimateCombat addon.
+
+Guard.lua
+Locales.lua
+Rogue.lua
+Modules\Alerts.lua
+Modules\ComboPoints.lua
+Modules\PoisonReminder.lua
+Modules\Settings.lua

@@ -1,0 +1,49 @@
+## Interface: 16001
+## Title: Ultimate Quest
+## Notes: Adds the missing quest information to minimap and world map tooltips, and shows every quest available in your level range on the world map.
+## Notes-deDE: Ergänzt die fehlenden Questinformationen in Minimap- und Weltkarten-Tooltips und zeigt alle Quests in deinem Stufenbereich auf der Weltkarte.
+## Notes-frFR: Ajoute les informations de quête manquantes aux infobulles de la minicarte et de la carte, et affiche toutes les quêtes de votre plage de niveaux sur la carte du monde.
+## Notes-esES: Añade la información de misiones que falta a las descripciones del minimapa y del mapa, y muestra todas las misiones de tu rango de niveles en el mapa del mundo.
+## Notes-esMX: Añade la información de misiones que falta a las descripciones del minimapa y del mapa, y muestra todas las misiones de tu rango de niveles en el mapa del mundo.
+## Notes-itIT: Aggiunge le informazioni mancanti sulle missioni alle descrizioni della minimappa e della mappa e mostra tutte le missioni del tuo intervallo di livelli sulla mappa del mondo.
+## Notes-ptBR: Adiciona as informações de missão que faltam às dicas do minimapa e do mapa, e mostra todas as missões da sua faixa de níveis no mapa-múndi.
+## Notes-ruRU: Добавляет недостающие сведения о заданиях в подсказки миникарты и карты мира и показывает все задания вашего диапазона уровней на карте мира.
+## Notes-koKR: 미니맵과 세계 지도 툴팁에 빠진 퀘스트 정보를 추가하고 내 레벨 범위의 모든 퀘스트를 세계 지도에 표시합니다.
+## Notes-zhCN: 为小地图和世界地图提示补充缺失的任务信息，并在世界地图上显示你等级范围内的所有任务。
+## Notes-zhTW: 為小地圖和世界地圖提示補充缺少的任務資訊，並在世界地圖上顯示你等級範圍內的所有任務。
+## Author: Neill83
+## Version: 2.11.0
+## Category: Quests
+## SavedVariables: UltimateQuestDB
+## IconTexture: Interface\AddOns\UltimateQuest\Media\Icon
+## AddonCompartmentFunc: UltimateQuest_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: UltimateQuest_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: UltimateQuest_OnAddonCompartmentLeave
+
+Locales.lua
+Core.lua
+QuestInfo.lua
+Data\QuestData.lua
+Data\Locale_deDE.lua
+Data\Locale_esES.lua
+Data\Locale_esMX.lua
+Data\Locale_frFR.lua
+Data\Locale_koKR.lua
+Data\Locale_ptBR.lua
+Data\Locale_ruRU.lua
+Data\Locale_zhCN.lua
+Data\Locale_zhTW.lua
+Events.lua
+QuestDB.lua
+Tooltip.lua
+ZoneTracking.lua
+Announce.lua
+TrackerHeader.lua
+DebugWindow.lua
+QuestLink.lua
+WorldMap.lua
+MinimapButton.lua
+Sparkles.lua
+Options.lua
+Changelog.lua
+OldVersion.lua

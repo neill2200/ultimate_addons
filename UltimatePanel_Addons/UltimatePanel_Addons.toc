@@ -1,0 +1,9 @@
+## Interface: 16001
+## Title: Ultimate Panel: Addons
+## Notes: Bundles the minimap buttons of your other addons into one popup on the Ultimate Panel. Module of Ultimate Panel: disable it here to remove the feature.
+## Author: Neill83
+## Version: 2.4.2
+## Dependencies: UltimatePanel
+## IconTexture: Interface\AddOns\UltimatePanel\Icon
+
+Addons.lua

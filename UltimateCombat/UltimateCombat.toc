@@ -1,0 +1,36 @@
+## Interface: 16001
+## Title: |cffe6cc80Ultimate Combat|r |cffff8000(Beta)|r
+## Notes: Shared core of Ultimate Warrior and Ultimate Rogue for World of Warcraft: Forever: combat text, weapon skill bars, level-up banner and the settings window. Install the module for your class too.
+## Notes-deDE: Gemeinsame Basis von Ultimate Warrior und Ultimate Rogue für World of Warcraft: Forever: Kampftext, Waffenfertigkeit, Stufenaufstieg-Banner und das Einstellungsfenster. Installiere auch das Modul für deine Klasse.
+## Notes-frFR: Base commune d'Ultimate Warrior et Ultimate Rogue pour World of Warcraft: Forever : texte de combat, compétences d'armes, bannière de niveau et fenêtre d'options. Installez aussi le module de votre classe.
+## Notes-esES: Base común de Ultimate Warrior y Ultimate Rogue para World of Warcraft: Forever: texto de combate, habilidad con armas, estandarte de nivel y ventana de opciones. Instala también el módulo de tu clase.
+## Notes-esMX: Base común de Ultimate Warrior y Ultimate Rogue para World of Warcraft: Forever: texto de combate, habilidad con armas, estandarte de nivel y ventana de opciones. Instala también el módulo de tu clase.
+## Notes-itIT: Base comune di Ultimate Warrior e Ultimate Rogue per World of Warcraft: Forever: testo di combattimento, abilità con le armi, banner di livello e finestra delle opzioni. Installa anche il modulo della tua classe.
+## Notes-ptBR: Base comum do Ultimate Warrior e do Ultimate Rogue para World of Warcraft: Forever: texto de combate, perícia com armas, faixa de nível e janela de opções. Instale também o módulo da sua classe.
+## Notes-ruRU: Общая основа Ultimate Warrior и Ultimate Rogue для World of Warcraft: Forever: текст боя, владение оружием, баннер нового уровня и окно настроек. Установите также модуль своего класса.
+## Notes-koKR: World of Warcraft: Forever 용 Ultimate Warrior 및 Ultimate Rogue 공통 기반: 전투 문자, 무기 숙련도, 레벨 업 배너, 설정 창. 직업 모듈도 함께 설치하세요.
+## Notes-zhCN: Ultimate Warrior 与 Ultimate Rogue 的公共核心（World of Warcraft: Forever）：战斗文字、武器技能、升级横幅和设置窗口。请同时安装你职业的模块。
+## Notes-zhTW: Ultimate Warrior 與 Ultimate Rogue 的共用核心（World of Warcraft: Forever）：戰鬥文字、武器技能、升級橫幅和設定視窗。請同時安裝你職業的模組。
+## Author: Neill83
+## Version: 0.6.3-beta
+## IconTexture: Interface\AddOns\UltimateCombat\Media\Icon
+## SavedVariables: UltimateCombatDB
+
+# Interface 16001 = World of Warcraft: Forever client.
+# Class modules (UltimateWarrior, UltimateRogue) depend on this addon.
+
+Locales.lua
+Core.lua
+Features\MinimapButton.lua
+Features\DataBroker.lua
+Features\CombatFont.lua
+Features\HitOwner.lua
+Features\CombatText.lua
+Features\Announcer.lua
+Features\WeaponSkill.lua
+Features\LevelUp.lua
+Features\Nameplates.lua
+Features\Racials.lua
+Features\SpellAlerts.lua
+Settings.lua
+Changelog.lua

@@ -1,0 +1,40 @@
+## Interface: 16001
+## Title: |cffc79c6eUltimate Warrior|r
+## Notes: All-in-one toolkit for Warriors in World of Warcraft: Forever: ability alerts, combat text and more.
+## Notes-deDE: All-in-one-Werkzeug für Krieger in World of Warcraft: Forever: Fähigkeiten-Hinweise, Kampftext und mehr.
+## Notes-frFR: Boîte à outils tout-en-un pour guerriers dans World of Warcraft: Forever : alertes de techniques, texte de combat et plus.
+## Notes-esES: Herramienta todo en uno para guerreros en World of Warcraft: Forever: alertas de habilidades, texto de combate y más.
+## Notes-esMX: Herramienta todo en uno para guerreros en World of Warcraft: Forever: alertas de habilidades, texto de combate y más.
+## Notes-itIT: Strumento tutto in uno per guerrieri in World of Warcraft: Forever: avvisi delle abilità, testo di combattimento e altro.
+## Notes-ptBR: Ferramenta completa para guerreiros no World of Warcraft: Forever: alertas de habilidades, texto de combate e mais.
+## Notes-ruRU: Набор инструментов для воинов в World of Warcraft: Forever: оповещения способностей, текст боя и многое другое.
+## Notes-koKR: World of Warcraft: Forever 전사를 위한 올인원 도구: 기술 알림, 전투 문자 등.
+## Notes-zhCN: World of Warcraft: Forever 战士一体化工具：技能提醒、战斗文字等。
+## Notes-zhTW: World of Warcraft: Forever 戰士整合工具：技能提醒、戰鬥文字等。
+## Notes-caES: Eina tot en un per a guerrers a World of Warcraft: Forever: avisos d'habilitats, text de combat i més.
+## Author: Neill83
+## Version: 2.3.14
+## IconTexture: Interface\AddOns\UltimateWarrior\Media\Icon
+## OptionalDeps: UltimateCombat
+## Group: UltimateCombat
+## SavedVariables: UltimateWarriorDB
+
+# Interface 16001 = World of Warcraft: Forever client.
+# Class module of Ultimate Combat, uses it for characters of this class
+# (without Ultimate Combat it only shows a note where to download it).
+# The shared features (combat text, weapon skill, level-up banner, settings
+# window) are in the UltimateCombat addon.
+
+Guard.lua
+Locales.lua
+Changelog.lua
+Warrior.lua
+SpellAlerts.lua
+Modules\ReactiveAlerts\Abilities.lua
+Modules\ReactiveAlerts\Debug.lua
+Modules\ReactiveAlerts\Targets.lua
+Modules\ReactiveAlerts\Triggers.lua
+Modules\ReactiveAlerts\Core.lua
+Modules\Momentum.lua
+Modules\GoreDrinker.lua
+Modules\Settings.lua

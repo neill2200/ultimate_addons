@@ -1,0 +1,9 @@
+## Interface: 16001
+## Title: Ultimate Panel: Durability
+## Notes: Shows the durability of your equipment in percent on the Ultimate Panel, with every item listed in its quality colour on hover. Module of Ultimate Panel: disable it here to remove the feature.
+## Author: Neill83
+## Version: 2.4.2
+## Dependencies: UltimatePanel
+## IconTexture: Interface\AddOns\UltimatePanel\Icon
+
+Durability.lua

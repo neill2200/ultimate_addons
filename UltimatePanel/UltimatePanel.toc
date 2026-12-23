@@ -1,0 +1,25 @@
+## Interface: 16001
+## Title: Ultimate Panel
+## Notes: A configurable info panel for World of Warcraft: Forever: gold overview, bag & bank search, auctions, gatherer tracking, flight times, ships & zeppelins, professions, coordinates, speed, time and addon minimap buttons.
+## Notes-deDE: Ein konfigurierbares Info-Panel für World of Warcraft: Forever: Goldübersicht, Taschen- und Banksuche, Auktionen, Sammler-Tracking, Flugzeiten, Schiffe & Zeppeline, Berufe, Koordinaten, Geschwindigkeit und Uhrzeit.
+## Notes-esES: Un panel de información configurable para World of Warcraft: Forever: resumen de oro, búsqueda en bolsas y banco, subastas, rastreo de recolección, tiempos de vuelo, barcos y zepelines, profesiones, coordenadas, velocidad y hora.
+## Notes-esMX: Un panel de información configurable para World of Warcraft: Forever: resumen de oro, búsqueda en bolsas y banco, subastas, rastreo de recolección, tiempos de vuelo, barcos y zepelines, profesiones, coordenadas, velocidad y hora.
+## Notes-frFR: Un panneau d'informations configurable pour World of Warcraft: Forever : aperçu de l'or, recherche dans les sacs et la banque, enchères, pistage de récolte, temps de vol, bateaux et zeppelins, métiers, coordonnées, vitesse et heure.
+## Notes-itIT: Un pannello informativo configurabile per World of Warcraft: Forever: riepilogo oro, ricerca in borse e banca, aste, tracciamento raccolta, tempi di volo, navi e dirigibili, professioni, coordinate, velocità e ora.
+## Notes-ptBR: Um painel de informações configurável para World of Warcraft: Forever: resumo de ouro, busca em bolsas e banco, leilões, rastreamento de coleta, tempos de voo, navios e zepelins, profissões, coordenadas, velocidade e hora.
+## Notes-ruRU: Настраиваемая панель для World of Warcraft: Forever: обзор золота, поиск по сумкам и банку, аукцион, отслеживание сбора, время полётов, корабли и дирижабли, профессии, координаты, скорость и время.
+## Notes-koKR: World of Warcraft: Forever용 설정 가능한 정보 패널: 골드 현황, 가방·은행 검색, 경매, 채집 추적, 비행 시간, 배와 비행선, 전문 기술, 좌표, 속도, 시간.
+## Notes-zhCN: 适用于 World of Warcraft: Forever 的可配置信息面板：金币总览、背包和银行搜索、拍卖、采集追踪、飞行时间、船只和飞艇、专业技能、坐标、速度和时间。
+## Notes-zhTW: 適用於 World of Warcraft: Forever 的可設定資訊面板：金幣總覽、背包和銀行搜尋、拍賣、採集追蹤、飛行時間、船隻和飛艇、專業技能、座標、速度和時間。
+## Author: Neill83
+## Version: 2.4.2
+## SavedVariables: UltimatePanelDB
+## IconTexture: Interface\AddOns\UltimatePanel\Icon
+## AddonCompartmentFunc: UltimatePanel_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: UltimatePanel_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: UltimatePanel_OnAddonCompartmentLeave
+
+Locales.lua
+Core.lua
+Settings.lua
+Minimap.lua

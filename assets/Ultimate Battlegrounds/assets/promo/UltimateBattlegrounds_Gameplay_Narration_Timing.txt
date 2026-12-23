@@ -1,0 +1,17 @@
+Future narration guide — not included in the current video.
+Read naturally in a confident, conversational tone, with brief pauses between the nine script paragraphs. Do not speak these timing notes.
+The script is 101 words; exact voice timing can be adjusted when the generated audio is available.
+The final voiceover can be aligned after generation; these are approximate picture beats.
+
+00:00–00:07  Combat hook and Ultimate Battlegrounds title.
+00:07–00:14  Queue-ready popup and the live panel.
+00:14–00:20  Actual map hide/show actions.
+00:20–00:31.5  Tower countdown changing to captured, then graveyard timers.
+00:31.5–00:38.5  Annotated Call for help and Post the timer icons.
+00:38.5–00:43  Live match stats and reputation bar.
+00:43–00:49  Four battleground cards and feature tabs.
+00:49–00:54  Return to live combat and snowy travel.
+00:54–01:00  Free on CurseForge / Made for WoW: Forever.
+
+The button close-ups explain verified functions. They do not depict a recorded button click or its chat result.
+The source recording does not show a match summary, so the script does not claim to demonstrate it.

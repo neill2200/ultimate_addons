@@ -1,0 +1,10 @@
+## Interface: 16001
+## Title: Ultimate Panel: Gatherer
+## Notes: Herb and mineral tracking, node levels and sparkles for the Ultimate Panel. Module of Ultimate Panel: disable it here to remove the feature.
+## Author: Neill83
+## Version: 2.4.2
+## Dependencies: UltimatePanel
+## IconTexture: Interface\AddOns\UltimatePanel\Icon
+
+Gatherer.lua
+Sparkles.lua
