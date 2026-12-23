@@ -29,7 +29,8 @@ button { font: inherit; color: inherit; }
 .skip:focus { left: 8px; top: 8px; z-index: 9; background: var(--surface); padding: 8px 12px; border-radius: 8px; }
 
 .window { max-width: 1320px; margin: 0 auto; padding: 0 20px; }
-.titlebar { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 64px; border-bottom: 1px solid var(--line); }
+.titlebar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; height: 64px; border-bottom: 1px solid var(--line); }
+#curseforge { justify-self: end; }
 .title { margin: 0; color: var(--gold); font-size: 1.35rem; font-weight: 650; letter-spacing: -.01em; }
 .layout { display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: 24px; padding-top: 16px; }
 
@@ -88,6 +89,8 @@ button { font: inherit; color: inherit; }
 .command { display: inline-block; font: 1rem/1 ui-monospace, Consolas, monospace; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 14px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 20px; border-radius: 10px; border: 1px solid var(--amber); background: var(--amber); color: #14100a; font-weight: 650; text-decoration: none; white-space: nowrap; cursor: pointer; }
 .btn:hover { background: var(--gold); border-color: var(--gold); }
+.btn.quiet { background: transparent; border-color: var(--line); color: var(--muted); font-weight: 500; }
+.btn.quiet:hover { background: var(--surface); border-color: var(--steel); color: var(--text); }
 .features { columns: 2 280px; column-gap: 32px; }
 .features li { break-inside: avoid; margin-bottom: 14px; }
 .features h3 { margin: 0; color: var(--gold); font-size: .98rem; }
@@ -157,7 +160,8 @@ dialog[open] { display: flex; flex-direction: column; gap: 10px; }
   .window { padding: 0 10px; }
   .titlebar { height: 48px; }
   .title { font-size: 1.15rem; }
-  .titlebar .btn { min-height: 34px; padding: 0 12px; font-size: .85rem; }
+  .titlebar .btn { min-height: 34px; padding: 3px 8px; font-size: .8rem; line-height: 1.2; text-align: center; white-space: normal; }
+  #curseforge { justify-self: stretch; }
   #addon-name { font-size: 1.2rem; margin-bottom: 8px; }
   .tabs button { flex: 1; padding: 6px 8px; }
   .content { padding: 14px; }
@@ -166,6 +170,14 @@ dialog[open] { display: flex; flex-direction: column; gap: 10px; }
   #lb-thumbs button { width: 72px; }
   .lb-stage .arrow { width: 40px; height: 40px; }
 }
+/* Narrow screens: the title gets its own row, the two buttons sit below it */
+@media (max-width: 700px) {
+  .titlebar { grid-template-columns: 1fr 1fr; gap: 6px 8px; height: auto; padding: 8px 0; }
+  .title { grid-column: 1 / -1; text-align: center; }
+  .titlebar .btn { min-height: 34px; padding: 3px 8px; font-size: .8rem; line-height: 1.2; text-align: center; white-space: normal; }
+  #curseforge { justify-self: stretch; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; scroll-behavior: auto !important; }
 }
