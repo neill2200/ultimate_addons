@@ -16,36 +16,36 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <a class="skip" href="#view">Skip to the selected addon</a>
+  <a class="skip" href="#view" data-i18n="Skip to the selected addon">Skip to the selected addon</a>
 
   <div class="window">
     <header class="titlebar">
       <h1 class="title">Ultimate Addons</h1>
-      <a class="btn" id="curseforge" href="https://www.curseforge.com/members/neill83/projects" target="_blank" rel="noopener">Get it on CurseForge</a>
+      <a class="btn" id="curseforge" href="https://www.curseforge.com/members/neill83/projects" target="_blank" rel="noopener" data-i18n="Get it on CurseForge">Get it on CurseForge</a>
     </header>
 
     <div class="layout">
-      <nav class="column" aria-label="Addons">
+      <nav class="column" aria-label="Addons" data-i18n-label="Addons">
         <ul id="cards"></ul>
       </nav>
 
       <main id="view" tabindex="-1">
         <h2 id="addon-name"></h2>
 
-        <section class="slider" id="slider" aria-roledescription="carousel" aria-label="Screenshots" tabindex="0">
+        <section class="slider" id="slider" aria-roledescription="carousel" aria-label="Screenshots" data-i18n-label="Screenshots" tabindex="0">
           <div class="stage">
             <div class="track" id="track"></div>
-            <button class="arrow prev" id="prev" type="button" aria-label="Previous screenshot"></button>
-            <button class="arrow next" id="next" type="button" aria-label="Next screenshot"></button>
+            <button class="arrow prev" id="prev" type="button" aria-label="Previous screenshot" data-i18n-label="Previous screenshot"></button>
+            <button class="arrow next" id="next" type="button" aria-label="Next screenshot" data-i18n-label="Next screenshot"></button>
           </div>
           <div class="dots" id="dots"></div>
           <p class="sr-only" id="slide-status" aria-live="polite"></p>
         </section>
 
-        <div class="tabs" role="tablist" aria-label="Addon details" id="tabs">
-          <button role="tab" type="button" id="tab-overview" aria-controls="tabpanel" data-tab="overview">Overview</button>
-          <button role="tab" type="button" id="tab-features" aria-controls="tabpanel" data-tab="features">Features</button>
-          <button role="tab" type="button" id="tab-gallery" aria-controls="tabpanel" data-tab="gallery">Gallery</button>
+        <div class="tabs" role="tablist" aria-label="Addon details" data-i18n-label="Addon details" id="tabs">
+          <button role="tab" type="button" id="tab-overview" aria-controls="tabpanel" data-tab="overview" data-i18n="Overview">Overview</button>
+          <button role="tab" type="button" id="tab-features" aria-controls="tabpanel" data-tab="features" data-i18n="Features">Features</button>
+          <button role="tab" type="button" id="tab-gallery" aria-controls="tabpanel" data-tab="gallery" data-i18n="Gallery">Gallery</button>
         </div>
 
         <div class="content" role="tabpanel" id="tabpanel" tabindex="0"></div>
@@ -54,29 +54,31 @@
     </div>
 
     <footer>
-      <p>Created by: Neill83</p>
+      <p data-i18n="Created by: Neill83">Created by: Neill83</p>
       <div class="links">
-        <a id="all-projects" href="https://www.curseforge.com/members/neill83/projects" target="_blank" rel="noopener">All my projects</a>
-        <ul class="socials" id="socials" aria-label="Social links" hidden></ul>
+        <label class="language"><span class="sr-only" data-i18n="Language">Language</span><select id="language"></select></label>
+        <a id="all-projects" href="https://www.curseforge.com/members/neill83/projects" target="_blank" rel="noopener" data-i18n="All my projects">All my projects</a>
+        <ul class="socials" id="socials" aria-label="Social links" data-i18n-label="Social links" hidden></ul>
       </div>
-      <p class="disclaimer">Fan-made addons, not affiliated with or endorsed by Blizzard Entertainment.</p>
+      <p class="disclaimer" data-i18n="Fan-made addons, not affiliated with or endorsed by Blizzard Entertainment.">Fan-made addons, not affiliated with or endorsed by Blizzard Entertainment.</p>
     </footer>
   </div>
 
-  <dialog id="lightbox" aria-label="Screenshot viewer">
+  <dialog id="lightbox" aria-label="Screenshot viewer" data-i18n-label="Screenshot viewer">
     <div class="lb-top">
       <p id="lb-caption" aria-live="polite"></p>
-      <button type="button" id="lb-close">Close</button>
+      <button type="button" id="lb-close" data-i18n="Close">Close</button>
     </div>
     <div class="lb-stage">
       <img id="lb-img" alt="">
-      <button class="arrow prev" type="button" id="lb-prev" aria-label="Previous screenshot"></button>
-      <button class="arrow next" type="button" id="lb-next" aria-label="Next screenshot"></button>
+      <button class="arrow prev" type="button" id="lb-prev" aria-label="Previous screenshot" data-i18n-label="Previous screenshot"></button>
+      <button class="arrow next" type="button" id="lb-next" aria-label="Next screenshot" data-i18n-label="Next screenshot"></button>
     </div>
     <div id="lb-thumbs"></div>
   </dialog>
 
   <script src="data.js"></script>
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

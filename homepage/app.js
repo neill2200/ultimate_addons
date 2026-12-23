@@ -5,6 +5,28 @@
   var $ = function (id) { return document.getElementById(id); };
   var addon, tab = "overview", index = 0;
 
+  /* ---------- language ---------- */
+  var LANGS = window.I18N, lang = "en";
+  function t(text, values) {
+    var out = LANGS[lang].text[text] || text;
+    for (var key in values) out = out.replace("{" + key + "}", function () { return values[key]; });
+    return out;
+  }
+  function guessLanguage() {
+    var saved;
+    try { saved = localStorage.getItem("language"); } catch (e) { /* storage blocked */ }
+    if (saved && LANGS[saved]) return saved;
+    var wanted = navigator.languages || [navigator.language || "en"];
+    for (var i = 0; i < wanted.length; i++) {
+      var code = wanted[i].toLowerCase(), base = code.split("-")[0];
+      if (base === "zh") return /tw|hk|mo|hant/.test(code) ? "zh-TW" : "zh-CN";
+      if (base === "es") return code === "es" || code === "es-es" ? "es-ES" : "es-MX";
+      if (base === "pt") return "pt-BR";
+      if (LANGS[base]) return base;
+    }
+    return "en";
+  }
+
   // Small DOM helper: el("a", {class: "btn", href: "#"}, "text", child)
   function el(tag, attrs) {
     var node = document.createElement(tag);
@@ -21,21 +43,24 @@
   }
   function versionLine(a) {
     var line = el("small", {}, "v" + a.version);
-    if (a.beta) line.append(el("span", { class: "beta" }, "Beta"));
+    if (a.beta) line.append(el("span", { class: "beta" }, t("Beta")));
     return line;
   }
 
   /* ---------- cards ---------- */
-  SITE.addons.forEach(function (a) {
-    $("cards").append(el("li", {},
-      el("a", { class: "card", href: "#" + a.id, "data-id": a.id, style: a.color ? "--name:" + a.color : "" },
-        el("img", { src: a.logo, alt: a.name + " logo", width: 52, height: 52 }),
-        el("span", {}, el("b", {}, a.name), versionLine(a)))));
-  });
+  function buildCards() {
+    $("cards").textContent = "";
+    SITE.addons.forEach(function (a) {
+      $("cards").append(el("li", {},
+        el("a", { class: "card", href: "#" + a.id, "data-id": a.id, style: a.color ? "--name:" + a.color : "", "aria-current": a === addon ? "page" : null },
+          el("img", { src: a.logo, alt: t("{name} logo", { name: a.name }), width: 52, height: 52 }),
+          el("span", {}, el("b", {}, a.name), versionLine(a)))));
+    });
+  }
 
   /* ---------- images ---------- */
   function picture(slide, sizes, lazy) {
-    var img = el("img", { alt: slide.alt, loading: lazy ? "lazy" : "eager", decoding: "async" });
+    var img = el("img", { alt: t(slide.alt), loading: lazy ? "lazy" : "eager", decoding: "async" });
     if (slide.small) {
       img.sizes = sizes;
       img.srcset = slide.small + " 800w, " + slide.src + " 1600w";
@@ -51,16 +76,16 @@
     index = 0;
     if (!slides.length) {
       track.append(el("div", { class: "slide placeholder" },
-        el("img", { src: addon.logo, alt: addon.name + " logo" }),
-        el("p", {}, "Screenshots coming soon")));
+        el("img", { src: addon.logo, alt: t("{name} logo", { name: addon.name }) }),
+        el("p", {}, t("Screenshots coming soon"))));
     }
     slides.forEach(function (slide, i) {
-      var button = el("button", { type: "button", class: "slide", "aria-label": "Enlarge: " + slide.alt },
+      var button = el("button", { type: "button", class: "slide", "aria-label": t("Enlarge: {alt}", { alt: t(slide.alt) }) },
         picture(slide, "(max-width: 600px) 95vw, 600px", i > 0));
       button.addEventListener("click", function () { if (!swiped) openLightbox(i); });
       track.append(button);
       if (slides.length > 1) {
-        var dot = el("button", { type: "button", class: "dot", "aria-label": "Screenshot " + (i + 1) + " of " + slides.length });
+        var dot = el("button", { type: "button", class: "dot", "aria-label": t("Screenshot {i} of {n}", { i: i + 1, n: slides.length }) });
         dot.addEventListener("click", function () { show(i); });
         dots.append(dot);
       }
@@ -78,7 +103,7 @@
     // Off-screen slides must not be reachable with Tab.
     Array.prototype.forEach.call(track.children, function (node, n) { node.inert = n !== index; });
     Array.prototype.forEach.call($("dots").children, function (node, n) { node.setAttribute("aria-current", n === index); });
-    $("slide-status").textContent = count ? "Screenshot " + (index + 1) + " of " + count + ": " + addon.slides[index].alt : "Screenshots coming soon";
+    $("slide-status").textContent = count ? t("Screenshot {i} of {n}", { i: index + 1, n: count }) + ": " + t(addon.slides[index].alt) : t("Screenshots coming soon");
   }
   $("prev").addEventListener("click", function () { show(index - 1); });
   $("next").addEventListener("click", function () { show(index + 1); });
@@ -110,8 +135,8 @@
   function fill() {
     var slide = addon.slides[index];
     $("lb-img").src = slide.src;
-    $("lb-img").alt = slide.alt;
-    $("lb-caption").textContent = slide.alt + " (" + (index + 1) + " of " + addon.slides.length + ")";
+    $("lb-img").alt = t(slide.alt);
+    $("lb-caption").textContent = t(slide.alt) + " (" + (index + 1) + "/" + addon.slides.length + ")";
     $("lb-prev").hidden = $("lb-next").hidden = addon.slides.length < 2;
     var strip = $("lb-thumbs");
     Array.prototype.forEach.call(strip.children, function (node, n) { node.setAttribute("aria-current", n === index); });
@@ -123,7 +148,7 @@
     strip.textContent = "";
     strip.hidden = addon.slides.length < 2;
     addon.slides.forEach(function (slide, i) {
-      var button = el("button", { type: "button", "aria-label": "Screenshot " + (i + 1) + ": " + slide.alt },
+      var button = el("button", { type: "button", "aria-label": t("Screenshot {i}: {alt}", { i: i + 1, alt: t(slide.alt) }) },
         el("img", { src: slide.small || slide.src, alt: "", loading: "lazy" }));
       button.addEventListener("click", function () { show(i, true); fill(); });
       strip.append(button);
@@ -152,30 +177,30 @@
   });
 
   /* ---------- tabs ---------- */
-  function heading(text) { return el("h3", { class: "heading" }, text); }
+  function heading(text) { return el("h3", { class: "heading" }, t(text)); }
   function list(items, cls) {
     var ul = el("ul", { class: cls });
-    items.forEach(function (item) { ul.append(el("li", {}, item)); });
+    items.forEach(function (item) { ul.append(el("li", {}, t(item))); });
     return ul;
   }
   var views = {
     overview: function (panel) {
-      addon.description.forEach(function (text) { panel.append(el("p", {}, text)); });
+      addon.description.forEach(function (text) { panel.append(el("p", {}, t(text))); });
       panel.append(heading("Requirements"), list(addon.requirements, "bullets"),
         heading("Slash command"), el("p", { class: "center" }, el("code", { class: "command" }, addon.command)));
       if (addon.credits) panel.append(heading("Credits"), list(addon.credits, "bullets credits"));
     },
     features: function (panel) {
       var ul = el("ul", { class: "features" });
-      addon.features.forEach(function (f) { ul.append(el("li", {}, el("h3", {}, f[0]), el("p", {}, f[1]))); });
+      addon.features.forEach(function (f) { ul.append(el("li", {}, el("h3", {}, t(f[0])), el("p", {}, t(f[1])))); });
       if (addon.featuresTitle) panel.append(heading(addon.featuresTitle));
       panel.append(ul);
     },
     gallery: function (panel) {
-      if (!addon.slides.length) { panel.append(el("p", { class: "center" }, "Screenshots coming soon")); return; }
+      if (!addon.slides.length) { panel.append(el("p", { class: "center" }, t("Screenshots coming soon"))); return; }
       var ul = el("ul", { class: "gallery" });
       addon.slides.forEach(function (slide, i) {
-        var button = el("button", { type: "button", "aria-label": "Enlarge: " + slide.alt }, picture(slide, "300px", true));
+        var button = el("button", { type: "button", "aria-label": t("Enlarge: {alt}", { alt: t(slide.alt) }) }, picture(slide, "300px", true));
         button.addEventListener("click", function () { openLightbox(i); });
         ul.append(el("li", {}, button));
       });
@@ -208,6 +233,36 @@
     });
   });
 
+  function showName() {
+    $("addon-name").textContent = addon.name;
+    if (addon.beta) $("addon-name").append(el("span", { class: "beta" }, t("Beta")));
+  }
+
+  // Fill in the page's fixed texts and redraw what comes from data.js,
+  // keeping the selected addon, tab and slide.
+  function applyLanguage(code) {
+    lang = code;
+    document.documentElement.lang = code;
+    document.title = t("Ultimate Addons by Neill83 for World of Warcraft: Forever");
+    document.querySelectorAll("[data-i18n]").forEach(function (node) { node.textContent = t(node.dataset.i18n); });
+    document.querySelectorAll("[data-i18n-label]").forEach(function (node) { node.setAttribute("aria-label", t(node.dataset.i18nLabel)); });
+    buildCards();
+    if (!addon) return;
+    var keep = index;
+    showName();
+    buildSlider();
+    show(keep, true);
+    selectTab(tab);
+  }
+  var picker = $("language");
+  Object.keys(LANGS).forEach(function (code) { picker.append(el("option", { value: code, lang: code }, LANGS[code].name)); });
+  picker.addEventListener("change", function () {
+    try { localStorage.setItem("language", picker.value); } catch (e) { /* storage blocked */ }
+    applyLanguage(picker.value);
+  });
+  picker.value = guessLanguage();
+  applyLanguage(picker.value);
+
   /* ---------- routing by #hash ---------- */
   function route() {
     var hash = location.hash.slice(1);
@@ -223,8 +278,7 @@
         if (a.left < b.left || a.right > b.right) strip.scrollLeft += a.left - b.left - 4;
       } else card.removeAttribute("aria-current");
     });
-    $("addon-name").textContent = addon.name;
-    if (addon.beta) $("addon-name").append(el("span", { class: "beta" }, "Beta"));
+    showName();
     $("curseforge").href = addon.curseforge;
     buildSlider();
     selectTab("overview");
