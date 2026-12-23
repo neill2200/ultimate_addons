@@ -275,36 +275,6 @@ function M:ToggleImmuneDebug()
     UC:Print("Immune debug: " .. (self.debugImmune and "ON - cast Rend on the mob" or "off"))
 end
 
--- Alert log: what the spell alerts were told in combat and why, one line per
--- change. Kept with your settings (last 400 lines), so a missing alert can be
--- looked at afterwards; nothing is printed. Hidden values are noted as "hidden".
-function A.AlertLog(ab, now, stance, wrongStance, hasTarget, ready, limited)
-    local function what(v)
-        if UC.IsSecret(v) then return "hidden" end
-        if v == nil then return "none" end
-        if v == true then return "yes" elseif v == false then return "no" end
-        return tostring(v)
-    end
-    local usable, noRage = A.SpellUsable(ab)
-    local cd = UC.GetCooldownLeft(ab.name)
-    local key = hasTarget and A.TargetKey() or "-"
-    local sig = string.format("%s target#%d %s%s stance:%s%s usable:%s norage:%s cd:%s own:%s trigger:%s glow:%s cdm:%s ready:%s%s sent:%s",
-        ab.key, A.TargetNumber(), key:match("^np:") and "plate" or (key:match("^t%d") and "selection" or (key == "-" and "none" or "guid")),
-        UC.Clean(UnitIsDead("target")) and " dead" or "",
-        tostring(stance), wrongStance and (M:ShowInStance(ab, stance) and "(ticked)" or "(wrong)") or "",
-        what(usable), what(noRage), cd == nil and "hidden" or (cd > 0 and "running" or "0"),
-        ab.cdUntil and ab.cdUntil > now and "running" or "0",
-        ab.procUntil and ab.procUntil > now and (A.StillTarget(ab.procGUID, ab.procGen) and "yes" or "other") or "no",
-        ab.glowSignal and "yes" or "no", tostring(ab.cdmState or "-"),
-        ready and "yes" or "no", limited and "(paused)" or "", tostring(ab.alertSent))
-    if sig == ab.dbgAlertLog then return end
-    ab.dbgAlertLog = sig
-    local log = M.db.alertLog
-    if not log then log = {}; M.db.alertLog = log end
-    log[#log + 1] = string.format("%s [%.1f] %s", date and date("%H:%M:%S") or "", now, sig)
-    if #log > 400 then table.remove(log, 1) end
-end
-
 A.Dbg = Dbg
 A.RendLog = RendLog
 A.OverpowerLog = OverpowerLog

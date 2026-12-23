@@ -13,5 +13,6 @@ UC:RegisterSpellAlerts("WARRIOR", {
         { key = "overpower", spellID = 7384 },
         { key = "execute",   spellID = 5308 },
         { key = "revenge",   spellID = 6572 },
+        { key = "victoryrush", spellID = 402927 },
     },
 })

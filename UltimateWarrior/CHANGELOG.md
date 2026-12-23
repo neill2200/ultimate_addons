@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### Added
-- **Spell alerts for Overpower, Execute and Revenge.** Ultimate Combat can now show glowing crescents around your character while one of these abilities is ready. They also work when the icon of that ability is switched off, and in other stances if you ticked those stances for the ability in the Ability alerts settings. Needs a version of Ultimate Combat with spell alerts; the settings are there too.
+- **Spell alerts for Overpower, Execute, Revenge and Victory Rush.** Ultimate Combat can now show glowing crescents around your character while one of these abilities is ready. They also work when the icon of that ability is switched off, and in other stances if you ticked those stances for the ability in the Ability alerts settings. Needs a version of Ultimate Combat with spell alerts; the settings are there too.
 
 ### Fixed
 - **Overpower comes back during a long fight.** In a stance you ticked for Overpower, its icon and spell alert show for 5 seconds and then pause. With Bloodthrill refreshing all the time they often stayed away until combat ended, also for the next enemies. Now they come back after a 5 second pause, and right away with a new target or after you used Overpower.

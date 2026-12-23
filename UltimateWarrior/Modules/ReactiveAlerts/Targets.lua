@@ -924,7 +924,6 @@ end
 
 A.TargetKey = TargetKey
 A.StillTarget = StillTarget
-A.TargetNumber = function() return targetGen end
 A.TargetName = TargetName
 A.InGroupOrInstance = InGroupOrInstance
 A.IdentityPending = IdentityPending

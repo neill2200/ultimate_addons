@@ -290,22 +290,26 @@ end
 -- SpellAlerts.lua), also while its icon is switched off in the settings. In a
 -- stance the ability isn't meant for, only when the player ticked that stance
 -- (AbilityState checks it), the same as the icon.
-local SPELL_ALERTS = { overpower = true, execute = true, revenge = true }
+local SPELL_ALERTS = { overpower = true, execute = true, revenge = true, victoryrush = true }
 
-local function SendSpellAlert(ab, now, stance, wrongStance, hasTarget, inCombat)
+local function SendSpellAlert(f, ab, now, stance, wrongStance, hasTarget, inCombat)
     if not UC.SetSpellAlert then return end
     local show, cdText, hidden, answer, curveAlpha, _ = false, "", false
     if ab.learned and hasTarget
        and not UC.Clean(UnitIsDead("target")) and not UC.Clean(UnitIsDeadOrGhost("player")) then
-        show, _, cdText, hidden, answer, curveAlpha =
-            AbilityState(ab, now, stance, wrongStance, hasTarget, inCombat)
+        if ab.window and not UC.IsSecret((UC.RawSpellUsable(ab.name))) then
+            -- Victory Rush: the time after a kill and its cooldown, like its icon.
+            show, _, _, cdText = VictoryRushState(f, ab, hasTarget, now, wrongStance, stance)
+            cdText = cdText or ""
+        else
+            show, _, cdText, hidden, answer, curveAlpha =
+                AbilityState(ab, now, stance, wrongStance, hasTarget, inCombat)
+        end
     end
-    local ready = show
     if ab.procBuff then
         ab.alertState = ab.alertState or {}
         show = LimitInWrongStance(ab.alertState, ab, now, show, wrongStance)
     end
-    local limited = ready and not show
     -- Execute in the wrong stance with the target's health hidden: the game
     -- gives a hidden number for the icon's alpha, not a yes/no to pass on.
     if UC.IsSecret(curveAlpha) or curveAlpha ~= nil then show = false end
@@ -320,9 +324,6 @@ local function SendSpellAlert(ab, now, stance, wrongStance, hasTarget, inCombat)
         ab.alertSent = "yes"
         UC:SetSpellAlert("WARRIOR", ab.key, true)
     end
-    if inCombat and ab.learned then
-        A.AlertLog(ab, now, stance, wrongStance, hasTarget, ready, limited)
-    end
 end
 
 local function Refresh()
@@ -331,9 +332,10 @@ local function Refresh()
     local hasTarget = UC.Clean(UnitExists("target")) and UC.Clean(UnitCanAttack("player", "target"))
     local now = GetTime()
     local stance = CurrentStance()
-    -- Kills only matter for Victory Rush: skip the target/nameplate scan
-    -- while that alert is switched off or not learned.
-    if VICTORY_RUSH and VICTORY_RUSH.learned and db.show[VICTORY_RUSH.key] then WatchTargetDeath() end
+    -- Kills only matter for Victory Rush: skip the target/nameplate scan while
+    -- it is not learned, or its icon is off and there are no spell alerts.
+    if VICTORY_RUSH and VICTORY_RUSH.learned
+       and (db.show[VICTORY_RUSH.key] or UC.SetSpellAlert) then WatchTargetDeath() end
     -- Asked once per update instead of once per ability.
     local inCombat = UC.Clean(UnitAffectingCombat("player"))
     if testUntil and now >= testUntil then testUntil = nil end
@@ -345,7 +347,7 @@ local function Refresh()
         local timerText = ""
         local wrongStance = WrongStance(ab, stance)
         if ab.procBuff and ab.learned then UpdateBuffProc(ab, now) end
-        if SPELL_ALERTS[ab.key] then SendSpellAlert(ab, now, stance, wrongStance, hasTarget, inCombat) end
+        if SPELL_ALERTS[ab.key] then SendSpellAlert(f, ab, now, stance, wrongStance, hasTarget, inCombat) end
         local needStance = false -- shown thanks to "every stance": show the badge
         local curveAlpha         -- hidden number from the game: the icon's alpha
 

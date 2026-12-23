@@ -63,12 +63,12 @@ local function Style(name, order, label, class)
     return style
 end
 local STYLES = {
-    horde = Style("Horde", 1, "S_NP_HORDE"),
-    alliance = Style("Alliance", 2, "S_NP_ALLIANCE"),
+    horde = Style("Horde", 1, "SA_COLOR_HORDE"),
+    alliance = Style("Alliance", 2, "SA_COLOR_ALLIANCE"),
 }
 -- and one in the colour of each class, called like the class in the game
 for _, name in ipairs({ "Druid", "Hunter", "Mage", "Paladin", "Priest", "Rogue", "Shaman", "Warlock", "Warrior" }) do
-    STYLES[name:lower()] = Style(name, 10, name, name:upper())
+    STYLES[name:lower()] = Style(name, 10, "SA_COLOR_" .. name:upper(), name:upper())
 end
 
 local SLOTS = { "top", "left", "right" }
@@ -163,10 +163,14 @@ function M:Styles()
     return ShownSet().styles
 end
 
--- A style's name in the player's language.
+-- A style's name in the player's language. A class style is named by its colour,
+-- like "Yellow (Rogue)". (%s in the label is the class name, which the game has.)
 function M.StyleName(style)
+    local label, class = UC.L[style.label], style.class
+    if not class then return label end
     local names = LOCALIZED_CLASS_NAMES_MALE
-    return style.class and names and names[style.class] or UC.L[style.label]
+    local name = names and names[class] or class:sub(1, 1) .. class:sub(2):lower()
+    return (label:gsub("%%s", function() return name end))
 end
 
 -- The ability picked for a place ("top", "left", "right"), or nil.
