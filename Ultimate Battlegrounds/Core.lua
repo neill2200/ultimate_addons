@@ -636,6 +636,17 @@ SlashCmdList.ULTIMATEBATTLEGROUNDS = function(input)
         if mw then mw:Toggle() end
     elseif cmd == "log" then
         UBG:ToggleLog()
+    elseif cmd == "rankcheck" then
+        -- debug: what the game tells about your target's PvP rank (written to /ubg log)
+        local function S(v) v = UBG.Clean(v); return tostring(v) end
+        local okE = UnitExists and UnitExists("target")
+        if not okE then UBG:Log("Rank check: no target"); return end
+        local _, n1, n2 = pcall(UnitName, "target")
+        local raw = UnitPVPRank and select(2, pcall(UnitPVPRank, "target"))
+        local pvp = UnitPVPName and select(2, pcall(UnitPVPName, "target"))
+        local info = GetPVPRankInfo and raw and { pcall(GetPVPRankInfo, raw, "target") } or {}
+        UBG:Log(string.format("Rank check: name=%s/%s UnitPVPRank=%s UnitPVPName=%s GetPVPRankInfo=%s,%s",
+            S(n1), S(n2), UnitPVPRank and S(raw) or "(none)", UnitPVPName and S(pvp) or "(none)", S(info[2]), S(info[3])))
     elseif cmd == "rankapi" then
         -- debug: which game functions might give the PvP rank (written to /ubg log)
         local found = {}

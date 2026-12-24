@@ -206,9 +206,16 @@ local function FitRep()
     UBG.FitFonts({ f.text, f.value }, barW - 8 - 6)
 end
 
+-- "Hide factions at Exalted" (a Wallet setting) hides them everywhere
+local function HiddenExalted(rep)
+    local w = UBG.modules.Wallet
+    return rep and w and w.db and w.db.hideExalted and type(rep.reaction) == "number" and rep.reaction >= 8
+end
+
 -- rep: from M.ReadRep (nil hides the bar)
 local function DrawRep(rep)
     if not repFrame then return end
+    if HiddenExalted(rep) then rep = nil end
     if not rep or M.db.show.rep == false then
         if repFrame:IsShown() then repFrame:Hide(); if UBG.RelayoutPanel then UBG.RelayoutPanel() end end
         return
@@ -576,7 +583,7 @@ function M.ShowSummary(data)
     end
     local y = -52 - i * 20
     win.repSub:Hide()
-    if data.rep then
+    if data.rep and not HiddenExalted(data.rep) then
         i = i + 1
         local r = win.rows[i]
         r.label:SetText(data.rep.name)

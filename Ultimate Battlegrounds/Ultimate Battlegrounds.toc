@@ -34,6 +34,7 @@ Features\MatchStats.lua
 Features\Objectives.lua
 Features\Tweaks.lua
 Features\MapWindow.lua
+Features\Enemies.lua
 Settings.lua
 Changelog.lua
 Features\LogWindow.lua

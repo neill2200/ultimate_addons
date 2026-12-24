@@ -124,7 +124,7 @@ local function StartTest(names, keep, bg)
 end
 
 -- What the panel shows in a battleground, with example values.
-local PANEL_MODULES = { "WinTimer", "MatchTimer", "Score", "Objectives", "MatchStats", "MapWindow" }
+local PANEL_MODULES = { "WinTimer", "MatchTimer", "Score", "Objectives", "MatchStats", "MapWindow", "Enemies" }
 local function BGTestButton(key)
     local L = UBG.L
     local running = UBG.testBG == key
@@ -328,6 +328,13 @@ local function WalletEntries()
           func = function() db.currency = not db.currency; m:ApplySettings() end },
         { kind = "check", text = L.S_W_REP, checked = db.rep,
           func = function() db.rep = not db.rep; m:ApplySettings() end },
+        { kind = "check", text = L.S_W_HIDE_EXALTED, tip = L.S_W_HIDE_EXALTED_TIP, checked = db.hideExalted,
+          func = function()
+              db.hideExalted = not db.hideExalted
+              m:ApplySettings()
+              local ms = UBG.modules.MatchStats
+              if ms and ms.Redraw then pcall(ms.Redraw) end
+          end },
         { kind = "check", text = L.S_W_MARKALERT, tip = L.S_W_MARKALERT_TIP, checked = db.markAlert ~= false,
           func = function() db.markAlert = not (db.markAlert ~= false) end },
         { kind = "check", text = L.S_W_GEAR, tip = L.S_W_GEAR_TIP,
@@ -400,6 +407,22 @@ local function TweakEntries()
           func = function() db.autoLeave = not db.autoLeave end },
         { kind = "stepper", text = L.S_TW_LEAVE_DELAY, display = db.leaveDelay .. " s", disabled = not db.autoLeave, indent = 20,
           change = function(d) db.leaveDelay = math.max(0, math.min(60, db.leaveDelay + d * 5)) end },
+    })
+end
+
+local function EnemyEntries()
+    local L = UBG.L
+    local e, m = ModuleHead("Enemies", false) -- lives next to the map panel
+    local db = m.db
+    return Add(e, {
+        { kind = "label", text = L.S_EN_INFO },
+        { kind = "check", text = L.S_EN_AV, tip = L.S_EN_AV_TIP, checked = db.inAV,
+          func = function()
+              db.inAV = not db.inAV
+              if m.Update then m.Update() end
+              local mw = UBG.modules.MapWindow
+              if mw and mw.EnemyLabel then mw.EnemyLabel() end
+          end },
     })
 end
 
@@ -650,6 +673,7 @@ UBG:RegisterSettingsPage({ key = "stats", title = "S_STATS", build = StatsEntrie
 UBG:RegisterSettingsPage({ key = "announcer", title = "S_ANNOUNCER", build = AnnouncerEntries, order = 40 })
 UBG:RegisterSettingsPage({ key = "alerts", title = "S_ALERTS", build = AlertEntries, order = 45 })
 UBG:RegisterSettingsPage({ key = "mapwindow", title = "S_MAPWIN", build = MapWindowEntries, order = 47 })
+UBG:RegisterSettingsPage({ key = "enemies", title = "S_ENEMIES", build = EnemyEntries, order = 48 })
 UBG:RegisterSettingsPage({ key = "tweaks", title = "S_TWEAKS", build = TweakEntries, order = 50 })
 UBG:RegisterSettingsPage({ key = "languages", title = "S_LANGUAGES", order = 100, build = function()
     local L = UBG.L

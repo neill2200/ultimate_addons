@@ -1228,6 +1228,19 @@ local function HandleDI(msg, cfg, actor)
     for _, p in ipairs(PATTERNS.diFlagReset) do
         if msg:find(p) then carriers.Center = {}; return end
     end
+    -- a capture stopped: "X has defended the Camp!" (the point stays with the defenders)
+    do
+        local _, where = msg:match(PATTERNS.defended)
+        local dp = where and FindPoint(Norm(where))
+        if dp then
+            local atk = pointAttack[dp.name]
+            pointAttack[dp.name] = nil
+            local holder = actor or (atk and atk.from) or (atk and atk.by and Opposite(atk.by))
+            if holder then points[dp.name] = holder end
+            if A.baseDefended then Alert(string.format(L.OBJ_DEFENDED, dp.name), holder) end
+            return
+        end
+    end
     -- a point being captured: "X has assaulted the Camp!", "The Camp is under attack"
     do
         local _, where = First(msg, PATTERNS.assault)
@@ -1236,7 +1249,7 @@ local function HandleDI(msg, cfg, actor)
         if dp then
             local by = actor
             if not by and points[dp.name] then by = Opposite(points[dp.name]) end
-            pointAttack[dp.name] = { by = by, ends = GetTime() + (cfg.seconds or 60) }
+            pointAttack[dp.name] = { by = by, ends = GetTime() + (cfg.seconds or 60), from = points[dp.name] }
             if A.baseTaken and (not A.onlyOurs or by ~= mine) then
                 Alert(string.format(L.OBJ_ASSAULT, dp.name), by)
             end

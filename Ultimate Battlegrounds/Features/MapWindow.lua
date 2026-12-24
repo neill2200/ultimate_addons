@@ -23,6 +23,7 @@ local M = {
 
 local PAD = 8
 local BTN_H = 22
+local ICON_BTN_W, SetIconState -- the icon buttons on top (set further down)
 local STRATA = "HIGH"       -- the panel's layer: above bags and bars
 local DOCKED = {            -- top to bottom
     "UltimateBattlegroundsWallet", -- honor and marks
@@ -326,13 +327,22 @@ local function Layout()
         y = math.max(36, math.ceil(win.sideNote:GetStringHeight() or 14) + 20)
     end
     if any then y = y - 6 elseif not note then y = 0 end
-    -- the two buttons above the map
-    local half = (w - 6) / 2
-    win.mapBtn:SetWidth(half)
-    win.mapBtn:SetText(M.db.showMap and UBG.L.MW_HIDE_MAP or UBG.L.MW_SHOW_MAP)
-    win.raidBtn:SetWidth(half)
+    -- the buttons above the map: map, enemies, raid frames
+    local en = UBG.modules.Enemies
+    local withEnemies = en and en.enabled and true or false
+    -- the panel's width shared out; icons only, the tooltip says what they do
+    local n = withEnemies and 3 or 2
+    local bw = (w - 6 * (n - 1)) / n
+    win.mapBtn:SetWidth(bw)
+    SetIconState(win.mapBtn, M.db.showMap and UBG.L.MW_HIDE_MAP or UBG.L.MW_SHOW_MAP, M.db.showMap)
+    win.enemyBtn:SetWidth(withEnemies and bw or 1)
+    win.raidBtn:ClearAllPoints()
+    win.raidBtn:SetPoint("TOPLEFT", withEnemies and win.enemyBtn or win.mapBtn, "TOPRIGHT", 6, 0)
+    win.raidBtn:SetWidth(bw)
     if M.RaidLabel then M.RaidLabel() end
+    M.EnemyLabel()
     win.mapBtn:SetShown(not NoMap())
+    win.enemyBtn:SetShown(withEnemies and not NoMap())
     win.raidBtn:SetShown(not NoMap())
     local top = TopGap() -- panel edge, buttons, gap
     win.side:ClearAllPoints()
@@ -435,6 +445,37 @@ local function GameToggle() return _G[TOGGLE] end
 local function GameHidesRaid() return GetCVar("raidOptionIsShown") == "0" end
 M.GameHidesRaid = GameHidesRaid
 
+-- The top buttons show an icon, bright while its part is shown and grey
+-- while it is hidden; the tooltip tells what a click does.
+ICON_BTN_W = 30
+local function ButtonTip(owner, btn)
+    if not btn.ubgText then return end
+    GameTooltip:SetOwner(owner, "ANCHOR_TOP")
+    GameTooltip:SetText(btn.ubgText, 1, 1, 1)
+    GameTooltip:Show()
+end
+local function IconButton(btn, texture)
+    btn.icon = btn:CreateTexture(nil, "ARTWORK")
+    btn.icon:SetSize(16, 16)
+    btn.icon:SetPoint("CENTER", 0, 0)
+    btn.icon:SetTexture(texture)
+    btn.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    btn:HookScript("OnEnter", function(self) ButtonTip(self, self) end)
+    btn:HookScript("OnLeave", function() GameTooltip:Hide() end)
+    btn:HookScript("OnMouseDown", function(self) self.icon:SetPoint("CENTER", 1, -1) end)
+    btn:HookScript("OnMouseUp", function(self) self.icon:SetPoint("CENTER", 0, 0) end)
+end
+SetIconState = function(btn, text, active)
+    btn.ubgText = text
+    if btn.icon then
+        btn.icon:SetDesaturated(not active)
+        btn.icon:SetAlpha(active and 1 or 0.6)
+    end
+    if GameTooltip:IsOwned(btn) or (btn.ubgTipOwner and GameTooltip:IsOwned(btn.ubgTipOwner)) then
+        ButtonTip(GameTooltip:GetOwner(), btn)
+    end
+end
+
 local raidSecure
 local function RaidSecure()
     if raidSecure then return raidSecure end
@@ -447,6 +488,10 @@ local function RaidSecure()
     local hl = raidSecure:CreateTexture(nil, "HIGHLIGHT")
     hl:SetAllPoints()
     hl:SetColorTexture(1, 1, 1, 0.12)
+    -- it covers the raid button, so it shows that button's tooltip
+    raidSecure:SetScript("OnEnter", function(self) if win and win.raidBtn then ButtonTip(self, win.raidBtn) end end)
+    raidSecure:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    if win and win.raidBtn then win.raidBtn.ubgTipOwner = raidSecure end
     raidSecure:Hide()
     return raidSecure
 end
@@ -457,11 +502,30 @@ local function RaidLabel()
     if GameToggle() then hidden = GameHidesRaid() else hidden = M.db.hideRaid end
     local text = hidden and UBG.L.MW_SHOW_RAID or UBG.L.MW_HIDE_RAID
     if win.raidBtn.ubgText ~= text then -- only when it changes
-        win.raidBtn.ubgText = text
-        win.raidBtn:SetText(text)
+        SetIconState(win.raidBtn, text, not hidden)
     end
 end
 M.RaidLabel = RaidLabel
+
+-- "Show enemies" / "Hide enemies"
+function M.EnemyLabel()
+    if not (win and win.enemyBtn) then return end
+    local en = UBG.modules.Enemies
+    -- off in Alterac Valley unless the Enemy frames setting allows it
+    local blocked = en and en.BlockedHere and en.BlockedHere()
+    local shown = en and en.Shown and en.Shown()
+    local text = blocked and UBG.L.MW_ENEMIES_OFF_AV or (shown and UBG.L.MW_HIDE_ENEMIES or UBG.L.MW_SHOW_ENEMIES)
+    if win.enemyBtn.ubgText ~= text then
+        SetIconState(win.enemyBtn, text, (shown and not blocked) and true or false)
+        if blocked and win.enemyBtn.icon then win.enemyBtn.icon:SetAlpha(0.3) end
+    end
+    win.enemyBtn.ubgBlocked = blocked and true or false
+end
+
+-- the panel is open with its battleground parts (map mode, not the gear)
+function M.ShowsBGParts()
+    return win and win:IsShown() and not NoMap() and true or false
+end
 
 local function PlaceRaidSecure()
     if InCombatLockdown() then return end
@@ -624,13 +688,24 @@ local function Create()
     note:SetText(L.MW_EMPTY)
     win.sideNote = note
     -- buttons: show / hide the map, close the panel
-    win.mapBtn = Art.ArtButton(win, 140, BTN_H)
+    win.mapBtn = Art.ArtButton(win, ICON_BTN_W, BTN_H)
+    IconButton(win.mapBtn, "Interface\\Icons\\INV_Misc_Map_01")
     win.mapBtn:SetPoint("TOPLEFT", win, "TOPLEFT", PAD, -PAD)
     win.mapBtn:SetScript("OnClick", function()
         M:SetShowMap(not M.db.showMap)
     end)
-    win.raidBtn = Art.ArtButton(win, 140, BTN_H)
-    win.raidBtn:SetPoint("TOPLEFT", win.mapBtn, "TOPRIGHT", 6, 0)
+    -- the middle one: the enemy players' panel next to this one
+    win.enemyBtn = Art.ArtButton(win, ICON_BTN_W, BTN_H)
+    IconButton(win.enemyBtn, "Interface\\Icons\\Ability_DualWield")
+    win.enemyBtn:SetPoint("TOPLEFT", win.mapBtn, "TOPRIGHT", 6, 0)
+    win.enemyBtn:SetScript("OnClick", function()
+        local en = UBG.modules.Enemies
+        if win.enemyBtn.ubgBlocked then return end
+        if en and en.enabled and en.Toggle then en.Toggle() end
+    end)
+    win.raidBtn = Art.ArtButton(win, ICON_BTN_W, BTN_H)
+    IconButton(win.raidBtn, "Interface\\Icons\\INV_Misc_GroupLooking")
+    win.raidBtn:SetPoint("TOPLEFT", win.enemyBtn, "TOPRIGHT", 6, 0)
     -- the summary of the last match (outside battlegrounds)
     win.lastBtn = Art.ArtButton(win.side, 200, BTN_H)
     win.lastBtn:Hide()
@@ -658,7 +733,7 @@ local function Create()
     -- The game's map keeps invisible parts (its hidden border, the hidden
     -- map with its pins) that catch the mouse over and around the panel:
     -- the buttons sit in a layer above them so they always get the click.
-    for _, btn in ipairs({ win.mapBtn, win.raidBtn }) do
+    for _, btn in ipairs({ win.mapBtn, win.enemyBtn, win.raidBtn }) do
         btn:SetFrameStrata("HIGH")
         btn:SetFrameLevel(50)
         btn:EnableMouse(true)

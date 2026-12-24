@@ -11,6 +11,7 @@ local M = {
         enabled = true,
         currency = true, -- honor and marks
         rep = true,      -- the reputation bars
+        hideExalted = false, -- leave out factions already at Exalted
         markAlert = true, -- a message on screen when a mark reaches MARK_ALERT
     },
 }
@@ -129,6 +130,7 @@ local function Entries()
             local icon = ItemIcon(id) or "Interface\\Icons\\INV_Misc_QuestionMark"
             if M.db.currency then list[#list + 1] = { icon = icon, count = ItemCount(id), item = id } end
             local rep = M.db.rep and not UBG.gearMode and Outside() and ReadRep(t.key)
+            if rep and M.db.hideExalted and rep.reaction >= 8 then rep = nil end
             if rep then
                 rep.icon = icon
                 list.reps = list.reps or {}
