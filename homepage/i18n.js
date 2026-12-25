@@ -80,7 +80,6 @@ window.I18N = {
    "In the berserk style the combo points burn, red for Horde and blue for Alliance.": "Im Berserkerstil brennen die Kombopunkte, rot für die Horde und blau für die Allianz.",
    "Poison reminder": "Gifterinnerung",
    "Out of combat, from level 20, warns when a weapon has no poison or it is about to run out.": "Warnt außerhalb des Kampfes ab Stufe 20, wenn eine Waffe kein Gift hat oder es bald ausläuft.",
-   "A battleground helper for Warsong Gulch, Arathi Basin, Alterac Valley and Darkspear Islands: queue alerts, match timer and win prediction, flag and base objectives, map window, match stats, PvP gear and wallet.": "Ein Schlachtfeld-Helfer für die Kriegshymnenschlucht, das Arathibecken, das Alteractal und die Darkspear Islands: Warteschlangenalarm, Spieltimer und Siegprognose, Flaggen- und Basisziele, Kartenfenster, Spielstatistik, PvP-Ausrüstung und Guthaben.",
    "Works on its own": "Funktioniert eigenständig",
    "Objective alerts read English battleground messages, so they stay quiet on other client languages.": "Die Zielwarnungen lesen englische Schlachtfeldmeldungen und bleiben daher in anderssprachigen Clients stumm.",
    "Queue alert": "Warteschlangenalarm",
@@ -175,7 +174,18 @@ window.I18N = {
    "Ships and zeppelins module with arrival timers": "Schiffs- und Zeppelin-Modul mit Ankunftstimern",
    "Speed module standing still and running": "Tempo-Modul im Stand und beim Laufen",
    "Time module with local and server time": "Uhrzeit-Modul mit Orts- und Serverzeit",
-   "Enemy frames: class colors, health bars, PvP ranks, healer marks and click to target": "Gegnerfenster: Klassenfarben, Lebensbalken, PvP-Ränge, Heilermarkierungen und Anvisieren per Klick"
+   "Enemy frames: class colors, health bars, PvP ranks, healer marks and click to target": "Gegnerfenster: Klassenfarben, Lebensbalken, PvP-Ränge, Heilermarkierungen und Anvisieren per Klick",
+   "A battleground helper for Warsong Gulch, Arathi Basin, Alterac Valley and Darkspear Islands: queue alerts, match timer and win prediction, flag and base objectives, enemy frames, map window, match stats, PvP gear and wallet.": "Ein Schlachtfeld-Helfer für die Kriegshymnenschlucht, das Arathibecken, das Alteractal und die Darkspear Islands: Warteschlangenalarm, Spieltimer und Siegprognose, Flaggen- und Basisziele, Gegnerfenster, Kartenfenster, Spielstatistik, PvP-Ausrüstung und Guthaben.",
+   "Enemy frames": "Gegnerfenster",
+   "A window next to the map panel shows the other team as raid-style boxes: class colors, health when the game shows it, greyed out when out of sight, and your target framed in white.": "Ein Fenster neben dem Kartenfeld zeigt das gegnerische Team als Kästen wie im Schlachtzug: Klassenfarben, Leben, sofern das Spiel es zeigt, ausgegraut außer Sichtweite und dein Ziel weiß umrahmt.",
+   "Target and call out": "Anvisieren und ansagen",
+   "Click an enemy to target them, Shift + click to post their name in battleground chat, Alt + click to mark them as a healer.": "Klicke einen Gegner an, um ihn anzuvisieren. Umschalt + Klick postet seinen Namen im Schlachtfeldchat, Alt + Klick markiert ihn als Heiler.",
+   "Enemy PvP ranks": "Gegnerische PvP-Ränge",
+   "Each enemy box shows the PvP rank of players you have seen, with the rank name in the tooltip.": "Jeder Kasten zeigt den PvP-Rang bereits gesehener Spieler, mit Rangnamen im Tooltip.",
+   "Enemy window settings": "Einstellungen des Gegnerfensters",
+   "Move and resize the window. It stays closed in Alterac Valley unless you turn that on.": "Fenster verschieben und in der Größe ändern. Im Alteractal bleibt es geschlossen, solange du es nicht aktivierst.",
+   "Exalted factions": "Ehrfürchtige Fraktionen",
+   "Optionally hide factions you are Exalted with from the reputation bars and the match summary.": "Auf Wunsch werden Fraktionen mit ehrfürchtigem Ruf aus Rufleisten und Spielzusammenfassung ausgeblendet."
   }
  },
  "es-ES": {
@@ -252,7 +262,6 @@ window.I18N = {
    "In the berserk style the combo points burn, red for Horde and blue for Alliance.": "En el estilo berserker los puntos de combo arden, rojos para la Horda y azules para la Alianza.",
    "Poison reminder": "Aviso de venenos",
    "Out of combat, from level 20, warns when a weapon has no poison or it is about to run out.": "Fuera de combate, desde el nivel 20, avisa si un arma no tiene veneno o está a punto de agotarse.",
-   "A battleground helper for Warsong Gulch, Arathi Basin, Alterac Valley and Darkspear Islands: queue alerts, match timer and win prediction, flag and base objectives, map window, match stats, PvP gear and wallet.": "Un ayudante para la Garganta Grito de Guerra, la Cuenca de Arathi, el Valle de Alterac y las Darkspear Islands: avisos de cola, cronómetro y predicción de victoria, objetivos de bandera y base, ventana de mapa, estadísticas, equipo JcJ y cartera.",
    "Works on its own": "Funciona por sí solo",
    "Objective alerts read English battleground messages, so they stay quiet on other client languages.": "Los avisos de objetivos leen los mensajes del campo de batalla en inglés, así que no suenan con el cliente en otros idiomas.",
    "Queue alert": "Aviso de cola",
@@ -348,7 +357,18 @@ window.I18N = {
    "Ships and zeppelins module with arrival timers": "Módulo de barcos y zepelines con tiempos de llegada",
    "Speed module standing still and running": "Módulo Velocidad parado y corriendo",
    "Time module with local and server time": "Módulo Hora con hora local y del servidor",
-   "Enemy frames: class colors, health bars, PvP ranks, healer marks and click to target": "Marcos de enemigos: colores de clase, barras de salud, rangos JcJ, marcas de sanador y selección con un clic"
+   "Enemy frames: class colors, health bars, PvP ranks, healer marks and click to target": "Marcos de enemigos: colores de clase, barras de salud, rangos JcJ, marcas de sanador y selección con un clic",
+   "A battleground helper for Warsong Gulch, Arathi Basin, Alterac Valley and Darkspear Islands: queue alerts, match timer and win prediction, flag and base objectives, enemy frames, map window, match stats, PvP gear and wallet.": "Un ayudante para la Garganta Grito de Guerra, la Cuenca de Arathi, el Valle de Alterac y las Darkspear Islands: avisos de cola, cronómetro y predicción de victoria, objetivos de bandera y base, marcos de enemigos, ventana de mapa, estadísticas, equipo JcJ y cartera.",
+   "Enemy frames": "Marcos de enemigos",
+   "A window next to the map panel shows the other team as raid-style boxes: class colors, health when the game shows it, greyed out when out of sight, and your target framed in white.": "Una ventana junto al panel del mapa muestra al equipo rival en casillas como las de banda: colores de clase, salud cuando el juego la muestra, en gris si no está a la vista y tu objetivo con borde blanco.",
+   "Target and call out": "Seleccionar y avisar",
+   "Click an enemy to target them, Shift + click to post their name in battleground chat, Alt + click to mark them as a healer.": "Haz clic en un enemigo para seleccionarlo, Mayús + clic para publicar su nombre en el chat y Alt + clic para marcarlo como sanador.",
+   "Enemy PvP ranks": "Rangos JcJ enemigos",
+   "Each enemy box shows the PvP rank of players you have seen, with the rank name in the tooltip.": "Cada casilla muestra el rango JcJ de los jugadores que ya has visto, con su nombre en la descripción.",
+   "Enemy window settings": "Ajustes de la ventana de enemigos",
+   "Move and resize the window. It stays closed in Alterac Valley unless you turn that on.": "Mueve la ventana y cambia su tamaño. En el Valle de Alterac permanece cerrada salvo que la actives.",
+   "Exalted factions": "Facciones exaltadas",
+   "Optionally hide factions you are Exalted with from the reputation bars and the match summary.": "Opcionalmente oculta las facciones con las que estás Exaltado en las barras de reputación y el resumen de partida."
   }
  },
  "es-MX": {
@@ -425,7 +445,6 @@ window.I18N = {
    "In the berserk style the combo points burn, red for Horde and blue for Alliance.": "En el estilo berserker los puntos de combo arden, rojos para la Horda y azules para la Alianza.",
    "Poison reminder": "Aviso de venenos",
    "Out of combat, from level 20, warns when a weapon has no poison or it is about to run out.": "Fuera de combate, desde el nivel 20, avisa si un arma no tiene veneno o está a punto de agotarse.",
-   "A battleground helper for Warsong Gulch, Arathi Basin, Alterac Valley and Darkspear Islands: queue alerts, match timer and win prediction, flag and base objectives, map window, match stats, PvP gear and wallet.": "Un ayudante para la Garganta Grito de Guerra, la Cuenca de Arathi, el Valle de Alterac y las Darkspear Islands: avisos de cola, cronómetro y predicción de victoria, objetivos de bandera y base, ventana de mapa, estadísticas, equipo JcJ y monedero.",
    "Works on its own": "Funciona por sí solo",
    "Objective alerts read English battleground messages, so they stay quiet on other client languages.": "Los avisos de objetivos leen los mensajes del campo de batalla en inglés, así que no suenan con el cliente en otros idiomas.",
    "Queue alert": "Aviso de cola",
@@ -521,7 +540,18 @@ window.I18N = {
    "Ships and zeppelins module with arrival timers": "Módulo de barcos y zepelines con tiempos de llegada",
    "Speed module standing still and running": "Módulo Velocidad parado y corriendo",
    "Time module with local and server time": "Módulo Hora con hora local y del servidor",
-   "Enemy frames: class colors, health bars, PvP ranks, healer marks and click to target": "Marcos de enemigos: colores de clase, barras de salud, rangos JcJ, marcas de sanador y selección con un clic"
+   "Enemy frames: class colors, health bars, PvP ranks, healer marks and click to target": "Marcos de enemigos: colores de clase, barras de salud, rangos JcJ, marcas de sanador y selección con un clic",
+   "A battleground helper for Warsong Gulch, Arathi Basin, Alterac Valley and Darkspear Islands: queue alerts, match timer and win prediction, flag and base objectives, enemy frames, map window, match stats, PvP gear and wallet.": "Un ayudante para la Garganta Grito de Guerra, la Cuenca de Arathi, el Valle de Alterac y las Darkspear Islands: avisos de cola, cronómetro y predicción de victoria, objetivos de bandera y base, marcos de enemigos, ventana de mapa, estadísticas, equipo JcJ y monedero.",
+   "Enemy frames": "Marcos de enemigos",
+   "A window next to the map panel shows the other team as raid-style boxes: class colors, health when the game shows it, greyed out when out of sight, and your target framed in white.": "Una ventana junto al panel del mapa muestra al equipo rival en casillas como las de banda: colores de clase, salud cuando el juego la muestra, en gris si no está a la vista y tu objetivo con borde blanco.",
+   "Target and call out": "Seleccionar y avisar",
+   "Click an enemy to target them, Shift + click to post their name in battleground chat, Alt + click to mark them as a healer.": "Haz clic en un enemigo para seleccionarlo, Mayús + clic para publicar su nombre en el chat y Alt + clic para marcarlo como sanador.",
+   "Enemy PvP ranks": "Rangos JcJ enemigos",
+   "Each enemy box shows the PvP rank of players you have seen, with the rank name in the tooltip.": "Cada casilla muestra el rango JcJ de los jugadores que ya has visto, con su nombre en la descripción.",
+   "Enemy window settings": "Ajustes de la ventana de enemigos",
+   "Move and resize the window. It stays closed in Alterac Valley unless you turn that on.": "Mueve la ventana y cambia su tamaño. En el Valle de Alterac permanece cerrada salvo que la actives.",
+   "Exalted factions": "Facciones exaltadas",
+   "Optionally hide factions you are Exalted with from the reputation bars and the match summary.": "Opcionalmente oculta las facciones con las que estás Exaltado en las barras de reputación y el resumen de partida."
   }
  },
  "fr": {
@@ -598,7 +628,6 @@ window.I18N = {
    "In the berserk style the combo points burn, red for Horde and blue for Alliance.": "En style berserker, les points de combo brûlent, en rouge pour la Horde et en bleu pour l'Alliance.",
    "Poison reminder": "Rappel de poisons",
    "Out of combat, from level 20, warns when a weapon has no poison or it is about to run out.": "Hors combat, dès le niveau 20, avertit quand une arme n'a pas de poison ou qu'il va s'épuiser.",
-   "A battleground helper for Warsong Gulch, Arathi Basin, Alterac Valley and Darkspear Islands: queue alerts, match timer and win prediction, flag and base objectives, map window, match stats, PvP gear and wallet.": "Un assistant pour le Goulet des Chanteguerres, le Bassin d'Arathi, la Vallée d'Alterac et les Darkspear Islands : alertes de file, chrono et pronostic de victoire, objectifs de drapeau et de base, fenêtre de carte, statistiques, équipement JcJ et portefeuille.",
    "Works on its own": "Fonctionne seul",
    "Objective alerts read English battleground messages, so they stay quiet on other client languages.": "Les alertes d'objectifs lisent les messages de champ de bataille en anglais : elles restent muettes dans les autres langues.",
    "Queue alert": "Alerte de file",
@@ -694,7 +723,18 @@ window.I18N = {
    "Ships and zeppelins module with arrival timers": "Module bateaux et zeppelins avec heures d'arrivée",
    "Speed module standing still and running": "Module Vitesse à l'arrêt et en course",
    "Time module with local and server time": "Module Heure avec heure locale et serveur",
-   "Enemy frames: class colors, health bars, PvP ranks, healer marks and click to target": "Cadres ennemis : couleurs de classe, barres de vie, rangs JcJ, marques de soigneur et ciblage en un clic"
+   "Enemy frames: class colors, health bars, PvP ranks, healer marks and click to target": "Cadres ennemis : couleurs de classe, barres de vie, rangs JcJ, marques de soigneur et ciblage en un clic",
+   "A battleground helper for Warsong Gulch, Arathi Basin, Alterac Valley and Darkspear Islands: queue alerts, match timer and win prediction, flag and base objectives, enemy frames, map window, match stats, PvP gear and wallet.": "Un assistant pour le Goulet des Chanteguerres, le Bassin d'Arathi, la Vallée d'Alterac et les Darkspear Islands : alertes de file, chrono et pronostic de victoire, objectifs de drapeau et de base, cadres ennemis, fenêtre de carte, statistiques, équipement JcJ et portefeuille.",
+   "Enemy frames": "Cadres ennemis",
+   "A window next to the map panel shows the other team as raid-style boxes: class colors, health when the game shows it, greyed out when out of sight, and your target framed in white.": "Une fenêtre à côté du panneau de carte montre l'équipe adverse en cases façon raid : couleurs de classe, vie quand le jeu l'affiche, grisées hors de vue, et votre cible encadrée de blanc.",
+   "Target and call out": "Cibler et annoncer",
+   "Click an enemy to target them, Shift + click to post their name in battleground chat, Alt + click to mark them as a healer.": "Cliquez sur un ennemi pour le cibler, Maj + clic pour publier son nom dans la discussion, Alt + clic pour le marquer comme soigneur.",
+   "Enemy PvP ranks": "Rangs JcJ ennemis",
+   "Each enemy box shows the PvP rank of players you have seen, with the rank name in the tooltip.": "Chaque case affiche le rang JcJ des joueurs déjà vus, avec le nom du rang dans l'infobulle.",
+   "Enemy window settings": "Réglages de la fenêtre ennemie",
+   "Move and resize the window. It stays closed in Alterac Valley unless you turn that on.": "Déplacez et redimensionnez la fenêtre. Elle reste fermée dans la Vallée d'Alterac sauf si vous l'activez.",
+   "Exalted factions": "Factions exaltées",
+   "Optionally hide factions you are Exalted with from the reputation bars and the match summary.": "Masquez au choix les factions auprès desquelles vous êtes Exalté des barres de réputation et du résumé de match."
   }
  },
  "it": {
@@ -772,7 +812,6 @@ window.I18N = {
    "In the berserk style the combo points burn, red for Horde and blue for Alliance.": "Nello stile berserker i punti combo ardono, rossi per l'Orda e blu per l'Alleanza.",
    "Poison reminder": "Promemoria dei veleni",
    "Out of combat, from level 20, warns when a weapon has no poison or it is about to run out.": "Fuori combattimento, dal livello 20, avvisa se un'arma è senza veleno o sta per esaurirsi.",
-   "A battleground helper for Warsong Gulch, Arathi Basin, Alterac Valley and Darkspear Islands: queue alerts, match timer and win prediction, flag and base objectives, map window, match stats, PvP gear and wallet.": "Un aiuto per la Forra dei Cantaguerra, il Bacino d'Arathi, la Valle d'Alterac e le Darkspear Islands: avvisi di coda, timer e previsione di vittoria, obiettivi di bandiera e base, finestra mappa, statistiche, equipaggiamento PvP e portafoglio.",
    "Works on its own": "Funziona da solo",
    "Objective alerts read English battleground messages, so they stay quiet on other client languages.": "Gli avvisi sugli obiettivi leggono i messaggi in inglese, quindi tacciono con il client in altre lingue.",
    "Queue alert": "Avviso di coda",
@@ -868,7 +907,18 @@ window.I18N = {
    "Ships and zeppelins module with arrival timers": "Modulo navi e zeppelin con orari di arrivo",
    "Speed module standing still and running": "Modulo Velocità da fermo e in corsa",
    "Time module with local and server time": "Modulo Ora con ora locale e del server",
-   "Enemy frames: class colors, health bars, PvP ranks, healer marks and click to target": "Riquadri nemici: colori di classe, barre della salute, gradi PvP, marcatori dei guaritori e selezione con un clic"
+   "Enemy frames: class colors, health bars, PvP ranks, healer marks and click to target": "Riquadri nemici: colori di classe, barre della salute, gradi PvP, marcatori dei guaritori e selezione con un clic",
+   "A battleground helper for Warsong Gulch, Arathi Basin, Alterac Valley and Darkspear Islands: queue alerts, match timer and win prediction, flag and base objectives, enemy frames, map window, match stats, PvP gear and wallet.": "Un aiuto per la Forra dei Cantaguerra, il Bacino d'Arathi, la Valle d'Alterac e le Darkspear Islands: avvisi di coda, timer e previsione di vittoria, obiettivi di bandiera e base, riquadri nemici, finestra mappa, statistiche, equipaggiamento PvP e portafoglio.",
+   "Enemy frames": "Riquadri nemici",
+   "A window next to the map panel shows the other team as raid-style boxes: class colors, health when the game shows it, greyed out when out of sight, and your target framed in white.": "Una finestra accanto al riquadro mappa mostra la squadra avversaria in caselle in stile incursione: colori di classe, salute quando il gioco la mostra, in grigio se fuori vista e il bersaglio incorniciato di bianco.",
+   "Target and call out": "Seleziona e segnala",
+   "Click an enemy to target them, Shift + click to post their name in battleground chat, Alt + click to mark them as a healer.": "Clicca un nemico per selezionarlo, Maiusc + clic per scrivere il suo nome nella chat, Alt + clic per segnarlo come guaritore.",
+   "Enemy PvP ranks": "Gradi PvP nemici",
+   "Each enemy box shows the PvP rank of players you have seen, with the rank name in the tooltip.": "Ogni casella mostra il grado PvP dei giocatori già visti, con il nome del grado nella descrizione.",
+   "Enemy window settings": "Impostazioni della finestra nemici",
+   "Move and resize the window. It stays closed in Alterac Valley unless you turn that on.": "Sposta e ridimensiona la finestra. Nella Valle d'Alterac resta chiusa se non la attivi.",
+   "Exalted factions": "Fazioni Osannato",
+   "Optionally hide factions you are Exalted with from the reputation bars and the match summary.": "Puoi nascondere le fazioni con cui sei Osannato dalle barre reputazione e dal riepilogo partita."
   }
  },
  "pt-BR": {
@@ -945,7 +995,6 @@ window.I18N = {
    "In the berserk style the combo points burn, red for Horde and blue for Alliance.": "No estilo berserker os pontos de combo ardem, vermelhos para a Horda e azuis para a Aliança.",
    "Poison reminder": "Lembrete de venenos",
    "Out of combat, from level 20, warns when a weapon has no poison or it is about to run out.": "Fora de combate, a partir do nível 20, avisa quando uma arma está sem veneno ou ele está acabando.",
-   "A battleground helper for Warsong Gulch, Arathi Basin, Alterac Valley and Darkspear Islands: queue alerts, match timer and win prediction, flag and base objectives, map window, match stats, PvP gear and wallet.": "Um ajudante para Ravina Brado Guerreiro, Bacia Arathi, Vale Alterac e Darkspear Islands: alertas de fila, cronômetro e previsão de vitória, objetivos de bandeira e base, janela de mapa, estatísticas, equipamento JxJ e carteira.",
    "Works on its own": "Funciona sozinho",
    "Objective alerts read English battleground messages, so they stay quiet on other client languages.": "Os alertas de objetivos leem mensagens em inglês, por isso ficam em silêncio em clientes de outros idiomas.",
    "Queue alert": "Alerta de fila",
@@ -1041,7 +1090,18 @@ window.I18N = {
    "Ships and zeppelins module with arrival timers": "Módulo de navios e zepelins com tempos de chegada",
    "Speed module standing still and running": "Módulo Velocidade parado e correndo",
    "Time module with local and server time": "Módulo Hora com hora local e do servidor",
-   "Enemy frames: class colors, health bars, PvP ranks, healer marks and click to target": "Quadros de inimigos: cores de classe, barras de vida, patentes JxJ, marcas de curandeiro e clique para selecionar"
+   "Enemy frames: class colors, health bars, PvP ranks, healer marks and click to target": "Quadros de inimigos: cores de classe, barras de vida, patentes JxJ, marcas de curandeiro e clique para selecionar",
+   "A battleground helper for Warsong Gulch, Arathi Basin, Alterac Valley and Darkspear Islands: queue alerts, match timer and win prediction, flag and base objectives, enemy frames, map window, match stats, PvP gear and wallet.": "Um ajudante para Ravina Brado Guerreiro, Bacia Arathi, Vale Alterac e Darkspear Islands: alertas de fila, cronômetro e previsão de vitória, objetivos de bandeira e base, quadros de inimigos, janela de mapa, estatísticas, equipamento JxJ e carteira.",
+   "Enemy frames": "Quadros de inimigos",
+   "A window next to the map panel shows the other team as raid-style boxes: class colors, health when the game shows it, greyed out when out of sight, and your target framed in white.": "Uma janela ao lado do painel do mapa mostra o outro time em caixas como as de raide: cores de classe, vida quando o jogo mostra, acinzentadas fora de vista e seu alvo com borda branca.",
+   "Target and call out": "Selecionar e avisar",
+   "Click an enemy to target them, Shift + click to post their name in battleground chat, Alt + click to mark them as a healer.": "Clique em um inimigo para selecioná-lo, Shift + clique para postar o nome no chat do campo de batalha, Alt + clique para marcá-lo como curandeiro.",
+   "Enemy PvP ranks": "Patentes JxJ inimigas",
+   "Each enemy box shows the PvP rank of players you have seen, with the rank name in the tooltip.": "Cada caixa mostra a patente JxJ dos jogadores já vistos, com o nome da patente na dica.",
+   "Enemy window settings": "Opções da janela de inimigos",
+   "Move and resize the window. It stays closed in Alterac Valley unless you turn that on.": "Mova e redimensione a janela. No Vale Alterac ela fica fechada, a menos que você ative.",
+   "Exalted factions": "Facções Exaltadas",
+   "Optionally hide factions you are Exalted with from the reputation bars and the match summary.": "Se quiser, oculte das barras de reputação e do resumo as facções com as quais você está Exaltado."
   }
  },
  "ru": {
@@ -1120,7 +1180,6 @@ window.I18N = {
    "In the berserk style the combo points burn, red for Horde and blue for Alliance.": "В стиле берсерка комбо-очки горят: красным для Орды и синим для Альянса.",
    "Poison reminder": "Напоминание о ядах",
    "Out of combat, from level 20, warns when a weapon has no poison or it is about to run out.": "Вне боя с 20-го уровня предупреждает, если на оружии нет яда или он заканчивается.",
-   "A battleground helper for Warsong Gulch, Arathi Basin, Alterac Valley and Darkspear Islands: queue alerts, match timer and win prediction, flag and base objectives, map window, match stats, PvP gear and wallet.": "Помощник для Ущелья Песни Войны, Низины Арати, Альтеракской долины и Darkspear Islands: оповещения об очереди, таймер и прогноз победы, цели с флагами и базами, окно карты, статистика, PvP-экипировка и кошелёк.",
    "Works on its own": "Работает самостоятельно",
    "Objective alerts read English battleground messages, so they stay quiet on other client languages.": "Оповещения о целях читают английские сообщения поля боя, поэтому в клиентах на других языках они молчат.",
    "Queue alert": "Оповещение об очереди",
@@ -1216,7 +1275,18 @@ window.I18N = {
    "Ships and zeppelins module with arrival timers": "Модуль кораблей и дирижаблей с таймерами прибытия",
    "Speed module standing still and running": "Модуль «Скорость» стоя и на бегу",
    "Time module with local and server time": "Модуль «Время» с местным и серверным временем",
-   "Enemy frames: class colors, health bars, PvP ranks, healer marks and click to target": "Рамки противников: цвета классов, полосы здоровья, PvP-звания, отметки лекарей и выбор цели щелчком"
+   "Enemy frames: class colors, health bars, PvP ranks, healer marks and click to target": "Рамки противников: цвета классов, полосы здоровья, PvP-звания, отметки лекарей и выбор цели щелчком",
+   "A battleground helper for Warsong Gulch, Arathi Basin, Alterac Valley and Darkspear Islands: queue alerts, match timer and win prediction, flag and base objectives, enemy frames, map window, match stats, PvP gear and wallet.": "Помощник для Ущелья Песни Войны, Низины Арати, Альтеракской долины и Darkspear Islands: оповещения об очереди, таймер и прогноз победы, цели с флагами и базами, рамки противников, окно карты, статистика, PvP-экипировка и кошелёк.",
+   "Enemy frames": "Рамки противников",
+   "A window next to the map panel shows the other team as raid-style boxes: class colors, health when the game shows it, greyed out when out of sight, and your target framed in white.": "Окно рядом с панелью карты показывает команду противника ячейками, как в рейде: цвета классов, здоровье, когда игра его показывает, серый цвет вне видимости и белая рамка вокруг вашей цели.",
+   "Target and call out": "Выбор цели и оповещение",
+   "Click an enemy to target them, Shift + click to post their name in battleground chat, Alt + click to mark them as a healer.": "Щелчок по противнику берёт его в цель, Shift + щелчок пишет его имя в чат поля боя, Alt + щелчок отмечает его как лекаря.",
+   "Enemy PvP ranks": "PvP-звания противников",
+   "Each enemy box shows the PvP rank of players you have seen, with the rank name in the tooltip.": "В каждой ячейке видно PvP-звание уже замеченных игроков, название звания — в подсказке.",
+   "Enemy window settings": "Настройки окна противников",
+   "Move and resize the window. It stays closed in Alterac Valley unless you turn that on.": "Окно можно перемещать и менять его размер. В Альтеракской долине оно закрыто, пока вы это не включите.",
+   "Exalted factions": "Фракции с превознесением",
+   "Optionally hide factions you are Exalted with from the reputation bars and the match summary.": "При желании скрывает фракции, с которыми у вас «Превознесение», из шкал репутации и итогов матча."
   }
  },
  "ko": {
@@ -1295,7 +1365,6 @@ window.I18N = {
    "In the berserk style the combo points burn, red for Horde and blue for Alliance.": "광폭 스타일에서는 연계 점수가 타오릅니다. 호드는 빨강, 얼라이언스는 파랑입니다.",
    "Poison reminder": "독 알림",
    "Out of combat, from level 20, warns when a weapon has no poison or it is about to run out.": "20레벨부터 비전투 중 무기에 독이 없거나 곧 떨어지면 알려 줍니다.",
-   "A battleground helper for Warsong Gulch, Arathi Basin, Alterac Valley and Darkspear Islands: queue alerts, match timer and win prediction, flag and base objectives, map window, match stats, PvP gear and wallet.": "전쟁노래 협곡, 아라시 분지, 알터랙 계곡, Darkspear Islands용 전장 도우미: 대기열 알림, 전장 타이머와 승리 예측, 깃발과 거점 목표, 지도 창, 전장 통계, PvP 장비와 지갑.",
    "Works on its own": "단독으로 작동",
    "Objective alerts read English battleground messages, so they stay quiet on other client languages.": "목표 알림은 영어 전장 메시지를 읽으므로 다른 언어 클라이언트에서는 작동하지 않습니다.",
    "Queue alert": "대기열 알림",
@@ -1391,7 +1460,18 @@ window.I18N = {
    "Ships and zeppelins module with arrival timers": "도착 타이머가 있는 배와 비행선 모듈",
    "Speed module standing still and running": "정지 및 달리기 상태의 속도 모듈",
    "Time module with local and server time": "현지 및 서버 시간 모듈",
-   "Enemy frames: class colors, health bars, PvP ranks, healer marks and click to target": "적 창: 직업 색상, 생명력 바, PvP 계급, 치유사 표시, 클릭으로 대상 지정"
+   "Enemy frames: class colors, health bars, PvP ranks, healer marks and click to target": "적 창: 직업 색상, 생명력 바, PvP 계급, 치유사 표시, 클릭으로 대상 지정",
+   "A battleground helper for Warsong Gulch, Arathi Basin, Alterac Valley and Darkspear Islands: queue alerts, match timer and win prediction, flag and base objectives, enemy frames, map window, match stats, PvP gear and wallet.": "전쟁노래 협곡, 아라시 분지, 알터랙 계곡, Darkspear Islands용 전장 도우미: 대기열 알림, 전장 타이머와 승리 예측, 깃발과 거점 목표, 적 창, 지도 창, 전장 통계, PvP 장비와 지갑.",
+   "Enemy frames": "적 창",
+   "A window next to the map panel shows the other team as raid-style boxes: class colors, health when the game shows it, greyed out when out of sight, and your target framed in white.": "지도 창 옆의 창에 상대 팀을 공격대 창처럼 보여 줍니다. 직업 색상, 게임이 알려 줄 때의 생명력, 시야 밖이면 회색, 현재 대상은 흰 테두리로 표시합니다.",
+   "Target and call out": "대상 지정과 알림",
+   "Click an enemy to target them, Shift + click to post their name in battleground chat, Alt + click to mark them as a healer.": "적을 클릭하면 대상으로 지정하고, Shift + 클릭은 전장 대화에 이름을 올리며, Alt + 클릭은 치유사로 표시합니다.",
+   "Enemy PvP ranks": "적 PvP 계급",
+   "Each enemy box shows the PvP rank of players you have seen, with the rank name in the tooltip.": "한 번 본 플레이어의 PvP 계급을 칸에 표시하고, 툴팁에 계급 이름을 보여 줍니다.",
+   "Enemy window settings": "적 창 설정",
+   "Move and resize the window. It stays closed in Alterac Valley unless you turn that on.": "창을 옮기고 크기를 바꿀 수 있습니다. 알터랙 계곡에서는 직접 켜지 않으면 열리지 않습니다.",
+   "Exalted factions": "확고한 동맹 평판",
+   "Optionally hide factions you are Exalted with from the reputation bars and the match summary.": "원하면 확고한 동맹인 진영을 평판 바와 전장 요약에서 숨깁니다."
   }
  },
  "zh-CN": {
@@ -1470,7 +1550,6 @@ window.I18N = {
    "In the berserk style the combo points burn, red for Horde and blue for Alliance.": "狂暴样式下连击点会燃烧：部落为红色，联盟为蓝色。",
    "Poison reminder": "毒药提醒",
    "Out of combat, from level 20, warns when a weapon has no poison or it is about to run out.": "20 级起，脱离战斗时若武器未涂毒或毒药即将用尽会发出提醒。",
-   "A battleground helper for Warsong Gulch, Arathi Basin, Alterac Valley and Darkspear Islands: queue alerts, match timer and win prediction, flag and base objectives, map window, match stats, PvP gear and wallet.": "战歌峡谷、阿拉希盆地、奥特兰克山谷和 Darkspear Islands 的战场助手：排队提示、比赛计时与胜负预测、旗帜和据点目标、地图窗口、比赛统计、PvP 装备和钱包。",
    "Works on its own": "可独立运行",
    "Objective alerts read English battleground messages, so they stay quiet on other client languages.": "目标提示读取英文战场消息，因此在其他语言客户端中不会触发。",
    "Queue alert": "排队提示",
@@ -1566,7 +1645,18 @@ window.I18N = {
    "Ships and zeppelins module with arrival timers": "带到达计时的船只和飞艇模块",
    "Speed module standing still and running": "静止与奔跑时的速度模块",
    "Time module with local and server time": "显示本地和服务器时间的时间模块",
-   "Enemy frames: class colors, health bars, PvP ranks, healer marks and click to target": "敌方框体：职业颜色、生命条、PvP 军衔、治疗者标记和点击选中"
+   "Enemy frames: class colors, health bars, PvP ranks, healer marks and click to target": "敌方框体：职业颜色、生命条、PvP 军衔、治疗者标记和点击选中",
+   "A battleground helper for Warsong Gulch, Arathi Basin, Alterac Valley and Darkspear Islands: queue alerts, match timer and win prediction, flag and base objectives, enemy frames, map window, match stats, PvP gear and wallet.": "战歌峡谷、阿拉希盆地、奥特兰克山谷和 Darkspear Islands 的战场助手：排队提示、比赛计时与胜负预测、旗帜和据点目标、敌方框体、地图窗口、比赛统计、PvP 装备和钱包。",
+   "Enemy frames": "敌方框体",
+   "A window next to the map panel shows the other team as raid-style boxes: class colors, health when the game shows it, greyed out when out of sight, and your target framed in white.": "地图面板旁的窗口以团队框体样式显示敌方队伍：职业颜色、游戏可见时的生命值，视野外变灰，当前目标以白框标出。",
+   "Target and call out": "选中与通报",
+   "Click an enemy to target them, Shift + click to post their name in battleground chat, Alt + click to mark them as a healer.": "点击敌人将其设为目标，Shift + 点击在战场频道发送其名字，Alt + 点击将其标记为治疗者。",
+   "Enemy PvP ranks": "敌方 PvP 军衔",
+   "Each enemy box shows the PvP rank of players you have seen, with the rank name in the tooltip.": "每个框体显示你见过的玩家的 PvP 军衔，鼠标提示中显示军衔名称。",
+   "Enemy window settings": "敌方窗口设置",
+   "Move and resize the window. It stays closed in Alterac Valley unless you turn that on.": "窗口可移动和缩放。在奥特兰克山谷默认不打开，需手动开启。",
+   "Exalted factions": "崇拜阵营",
+   "Optionally hide factions you are Exalted with from the reputation bars and the match summary.": "可选择在声望条和比赛总结中隐藏已达崇拜的阵营。"
   }
  },
  "zh-TW": {
@@ -1645,7 +1735,6 @@ window.I18N = {
    "In the berserk style the combo points burn, red for Horde and blue for Alliance.": "狂暴樣式下連擊點數會燃燒：部落為紅色，聯盟為藍色。",
    "Poison reminder": "毒藥提醒",
    "Out of combat, from level 20, warns when a weapon has no poison or it is about to run out.": "20 級起，脫離戰鬥時若武器未上毒或毒藥即將用盡會提醒你。",
-   "A battleground helper for Warsong Gulch, Arathi Basin, Alterac Valley and Darkspear Islands: queue alerts, match timer and win prediction, flag and base objectives, map window, match stats, PvP gear and wallet.": "戰歌峽谷、阿拉希盆地、奧特蘭克山谷與 Darkspear Islands 的戰場助手：排隊提示、比賽計時與勝負預測、旗幟和據點目標、地圖視窗、比賽統計、PvP 裝備與錢包。",
    "Works on its own": "可獨立運作",
    "Objective alerts read English battleground messages, so they stay quiet on other client languages.": "目標提示讀取英文戰場訊息，因此在其他語言的遊戲中不會觸發。",
    "Queue alert": "排隊提示",
@@ -1741,7 +1830,18 @@ window.I18N = {
    "Ships and zeppelins module with arrival timers": "附抵達計時的船隻與飛艇模組",
    "Speed module standing still and running": "靜止與奔跑時的速度模組",
    "Time module with local and server time": "顯示本地與伺服器時間的時間模組",
-   "Enemy frames: class colors, health bars, PvP ranks, healer marks and click to target": "敵方框架：職業顏色、生命條、PvP 軍階、治療者標記與點擊選取"
+   "Enemy frames: class colors, health bars, PvP ranks, healer marks and click to target": "敵方框架：職業顏色、生命條、PvP 軍階、治療者標記與點擊選取",
+   "A battleground helper for Warsong Gulch, Arathi Basin, Alterac Valley and Darkspear Islands: queue alerts, match timer and win prediction, flag and base objectives, enemy frames, map window, match stats, PvP gear and wallet.": "戰歌峽谷、阿拉希盆地、奧特蘭克山谷與 Darkspear Islands 的戰場助手：排隊提示、比賽計時與勝負預測、旗幟和據點目標、敵方框架、地圖視窗、比賽統計、PvP 裝備與錢包。",
+   "Enemy frames": "敵方框架",
+   "A window next to the map panel shows the other team as raid-style boxes: class colors, health when the game shows it, greyed out when out of sight, and your target framed in white.": "地圖面板旁的視窗以團隊框架樣式顯示敵隊：職業顏色、遊戲可得知時的生命值，離開視線時變灰，目前目標以白框標示。",
+   "Target and call out": "選取與通報",
+   "Click an enemy to target them, Shift + click to post their name in battleground chat, Alt + click to mark them as a healer.": "點擊敵人將其設為目標，Shift + 點擊在戰場頻道發送其名字，Alt + 點擊將其標記為治療者。",
+   "Enemy PvP ranks": "敵方 PvP 軍階",
+   "Each enemy box shows the PvP rank of players you have seen, with the rank name in the tooltip.": "每個框架顯示你看過的玩家的 PvP 軍階，滑鼠提示中顯示軍階名稱。",
+   "Enemy window settings": "敵方視窗設定",
+   "Move and resize the window. It stays closed in Alterac Valley unless you turn that on.": "視窗可移動與縮放。在奧特蘭克山谷預設不開啟，需自行啟用。",
+   "Exalted factions": "崇拜陣營",
+   "Optionally hide factions you are Exalted with from the reputation bars and the match summary.": "可選擇在聲望條與比賽摘要中隱藏已達崇拜的陣營。"
   }
  },
  "ca": {
@@ -1818,7 +1918,6 @@ window.I18N = {
    "In the berserk style the combo points burn, red for Horde and blue for Alliance.": "A l'estil berserker els punts de combo cremen, vermells per a l'Horda i blaus per a l'Aliança.",
    "Poison reminder": "Avís de verins",
    "Out of combat, from level 20, warns when a weapon has no poison or it is about to run out.": "Fora de combat, a partir del nivell 20, avisa si una arma no té verí o està a punt d'acabar-se.",
-   "A battleground helper for Warsong Gulch, Arathi Basin, Alterac Valley and Darkspear Islands: queue alerts, match timer and win prediction, flag and base objectives, map window, match stats, PvP gear and wallet.": "Un ajudant per als camps de batalla Warsong Gulch, Arathi Basin, Alterac Valley i Darkspear Islands: avisos de cua, cronòmetre i predicció de victòria, objectius de bandera i base, finestra de mapa, estadístiques, equip JcJ i cartera.",
    "Works on its own": "Funciona tot sol",
    "Objective alerts read English battleground messages, so they stay quiet on other client languages.": "Els avisos d'objectius llegeixen els missatges del camp de batalla en anglès, així que no sonen amb el client en altres idiomes.",
    "Queue alert": "Avís de cua",
@@ -1913,7 +2012,18 @@ window.I18N = {
    "Ships and zeppelins module with arrival timers": "Mòdul de vaixells i zepelins amb temps d'arribada",
    "Speed module standing still and running": "Mòdul Velocitat aturat i corrent",
    "Time module with local and server time": "Mòdul Hora amb l'hora local i del servidor",
-   "Enemy frames: class colors, health bars, PvP ranks, healer marks and click to target": "Marcs d'enemics: colors de classe, barres de salut, rangs JcJ, marques de sanador i selecció amb un clic"
+   "Enemy frames: class colors, health bars, PvP ranks, healer marks and click to target": "Marcs d'enemics: colors de classe, barres de salut, rangs JcJ, marques de sanador i selecció amb un clic",
+   "A battleground helper for Warsong Gulch, Arathi Basin, Alterac Valley and Darkspear Islands: queue alerts, match timer and win prediction, flag and base objectives, enemy frames, map window, match stats, PvP gear and wallet.": "Un ajudant per als camps de batalla Warsong Gulch, Arathi Basin, Alterac Valley i Darkspear Islands: avisos de cua, cronòmetre i predicció de victòria, objectius de bandera i base, marcs d'enemics, finestra de mapa, estadístiques, equip JcJ i cartera.",
+   "Enemy frames": "Marcs d'enemics",
+   "A window next to the map panel shows the other team as raid-style boxes: class colors, health when the game shows it, greyed out when out of sight, and your target framed in white.": "Una finestra al costat del plafó del mapa mostra l'equip rival en caselles com les de banda: colors de classe, salut quan el joc la mostra, en gris si no és a la vista i el teu objectiu amb vora blanca.",
+   "Target and call out": "Selecciona i avisa",
+   "Click an enemy to target them, Shift + click to post their name in battleground chat, Alt + click to mark them as a healer.": "Fes clic en un enemic per seleccionar-lo, Maj + clic per publicar-ne el nom al xat del camp de batalla i Alt + clic per marcar-lo com a sanador.",
+   "Enemy PvP ranks": "Rangs JcJ enemics",
+   "Each enemy box shows the PvP rank of players you have seen, with the rank name in the tooltip.": "Cada casella mostra el rang JcJ dels jugadors que ja has vist, amb el nom del rang a la descripció.",
+   "Enemy window settings": "Configuració de la finestra d'enemics",
+   "Move and resize the window. It stays closed in Alterac Valley unless you turn that on.": "Mou la finestra i canvia'n la mida. A Alterac Valley es queda tancada si no l'actives.",
+   "Exalted factions": "Faccions exaltades",
+   "Optionally hide factions you are Exalted with from the reputation bars and the match summary.": "Si vols, amaga de les barres de reputació i del resum les faccions amb què estàs Exaltat."
   }
  }
 };
