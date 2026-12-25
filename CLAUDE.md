@@ -16,3 +16,4 @@
 
 - Confirm the copy worked before saying the task is done.
 
+- Never update any existing zip files.

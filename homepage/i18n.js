@@ -174,7 +174,8 @@ window.I18N = {
    "Professions module and recipe tooltip": "Berufe-Modul und Rezept-Tooltip",
    "Ships and zeppelins module with arrival timers": "Schiffs- und Zeppelin-Modul mit Ankunftstimern",
    "Speed module standing still and running": "Tempo-Modul im Stand und beim Laufen",
-   "Time module with local and server time": "Uhrzeit-Modul mit Orts- und Serverzeit"
+   "Time module with local and server time": "Uhrzeit-Modul mit Orts- und Serverzeit",
+   "Enemy frames: class colors, health bars, PvP ranks, healer marks and click to target": "Gegnerfenster: Klassenfarben, Lebensbalken, PvP-Ränge, Heilermarkierungen und Anvisieren per Klick"
   }
  },
  "es-ES": {
@@ -346,7 +347,8 @@ window.I18N = {
    "Professions module and recipe tooltip": "Módulo Profesiones y descripción de receta",
    "Ships and zeppelins module with arrival timers": "Módulo de barcos y zepelines con tiempos de llegada",
    "Speed module standing still and running": "Módulo Velocidad parado y corriendo",
-   "Time module with local and server time": "Módulo Hora con hora local y del servidor"
+   "Time module with local and server time": "Módulo Hora con hora local y del servidor",
+   "Enemy frames: class colors, health bars, PvP ranks, healer marks and click to target": "Marcos de enemigos: colores de clase, barras de salud, rangos JcJ, marcas de sanador y selección con un clic"
   }
  },
  "es-MX": {
@@ -518,7 +520,8 @@ window.I18N = {
    "Professions module and recipe tooltip": "Módulo Profesiones y descripción de receta",
    "Ships and zeppelins module with arrival timers": "Módulo de barcos y zepelines con tiempos de llegada",
    "Speed module standing still and running": "Módulo Velocidad parado y corriendo",
-   "Time module with local and server time": "Módulo Hora con hora local y del servidor"
+   "Time module with local and server time": "Módulo Hora con hora local y del servidor",
+   "Enemy frames: class colors, health bars, PvP ranks, healer marks and click to target": "Marcos de enemigos: colores de clase, barras de salud, rangos JcJ, marcas de sanador y selección con un clic"
   }
  },
  "fr": {
@@ -690,7 +693,8 @@ window.I18N = {
    "Professions module and recipe tooltip": "Module Métiers et infobulle de recette",
    "Ships and zeppelins module with arrival timers": "Module bateaux et zeppelins avec heures d'arrivée",
    "Speed module standing still and running": "Module Vitesse à l'arrêt et en course",
-   "Time module with local and server time": "Module Heure avec heure locale et serveur"
+   "Time module with local and server time": "Module Heure avec heure locale et serveur",
+   "Enemy frames: class colors, health bars, PvP ranks, healer marks and click to target": "Cadres ennemis : couleurs de classe, barres de vie, rangs JcJ, marques de soigneur et ciblage en un clic"
   }
  },
  "it": {
@@ -863,7 +867,8 @@ window.I18N = {
    "Professions module and recipe tooltip": "Modulo Professioni e descrizione della ricetta",
    "Ships and zeppelins module with arrival timers": "Modulo navi e zeppelin con orari di arrivo",
    "Speed module standing still and running": "Modulo Velocità da fermo e in corsa",
-   "Time module with local and server time": "Modulo Ora con ora locale e del server"
+   "Time module with local and server time": "Modulo Ora con ora locale e del server",
+   "Enemy frames: class colors, health bars, PvP ranks, healer marks and click to target": "Riquadri nemici: colori di classe, barre della salute, gradi PvP, marcatori dei guaritori e selezione con un clic"
   }
  },
  "pt-BR": {
@@ -1035,7 +1040,8 @@ window.I18N = {
    "Professions module and recipe tooltip": "Módulo Profissões e dica de receita",
    "Ships and zeppelins module with arrival timers": "Módulo de navios e zepelins com tempos de chegada",
    "Speed module standing still and running": "Módulo Velocidade parado e correndo",
-   "Time module with local and server time": "Módulo Hora com hora local e do servidor"
+   "Time module with local and server time": "Módulo Hora com hora local e do servidor",
+   "Enemy frames: class colors, health bars, PvP ranks, healer marks and click to target": "Quadros de inimigos: cores de classe, barras de vida, patentes JxJ, marcas de curandeiro e clique para selecionar"
   }
  },
  "ru": {
@@ -1209,7 +1215,8 @@ window.I18N = {
    "Professions module and recipe tooltip": "Модуль «Профессии» и подсказка рецепта",
    "Ships and zeppelins module with arrival timers": "Модуль кораблей и дирижаблей с таймерами прибытия",
    "Speed module standing still and running": "Модуль «Скорость» стоя и на бегу",
-   "Time module with local and server time": "Модуль «Время» с местным и серверным временем"
+   "Time module with local and server time": "Модуль «Время» с местным и серверным временем",
+   "Enemy frames: class colors, health bars, PvP ranks, healer marks and click to target": "Рамки противников: цвета классов, полосы здоровья, PvP-звания, отметки лекарей и выбор цели щелчком"
   }
  },
  "ko": {
@@ -1383,7 +1390,8 @@ window.I18N = {
    "Professions module and recipe tooltip": "전문 기술 모듈과 제조법 툴팁",
    "Ships and zeppelins module with arrival timers": "도착 타이머가 있는 배와 비행선 모듈",
    "Speed module standing still and running": "정지 및 달리기 상태의 속도 모듈",
-   "Time module with local and server time": "현지 및 서버 시간 모듈"
+   "Time module with local and server time": "현지 및 서버 시간 모듈",
+   "Enemy frames: class colors, health bars, PvP ranks, healer marks and click to target": "적 창: 직업 색상, 생명력 바, PvP 계급, 치유사 표시, 클릭으로 대상 지정"
   }
  },
  "zh-CN": {
@@ -1557,7 +1565,8 @@ window.I18N = {
    "Professions module and recipe tooltip": "专业模块与配方提示",
    "Ships and zeppelins module with arrival timers": "带到达计时的船只和飞艇模块",
    "Speed module standing still and running": "静止与奔跑时的速度模块",
-   "Time module with local and server time": "显示本地和服务器时间的时间模块"
+   "Time module with local and server time": "显示本地和服务器时间的时间模块",
+   "Enemy frames: class colors, health bars, PvP ranks, healer marks and click to target": "敌方框体：职业颜色、生命条、PvP 军衔、治疗者标记和点击选中"
   }
  },
  "zh-TW": {
@@ -1731,7 +1740,8 @@ window.I18N = {
    "Professions module and recipe tooltip": "專業技能模組與配方提示",
    "Ships and zeppelins module with arrival timers": "附抵達計時的船隻與飛艇模組",
    "Speed module standing still and running": "靜止與奔跑時的速度模組",
-   "Time module with local and server time": "顯示本地與伺服器時間的時間模組"
+   "Time module with local and server time": "顯示本地與伺服器時間的時間模組",
+   "Enemy frames: class colors, health bars, PvP ranks, healer marks and click to target": "敵方框架：職業顏色、生命條、PvP 軍階、治療者標記與點擊選取"
   }
  },
  "ca": {
@@ -1902,7 +1912,8 @@ window.I18N = {
    "Professions module and recipe tooltip": "Mòdul Professions i descripció de recepta",
    "Ships and zeppelins module with arrival timers": "Mòdul de vaixells i zepelins amb temps d'arribada",
    "Speed module standing still and running": "Mòdul Velocitat aturat i corrent",
-   "Time module with local and server time": "Mòdul Hora amb l'hora local i del servidor"
+   "Time module with local and server time": "Mòdul Hora amb l'hora local i del servidor",
+   "Enemy frames: class colors, health bars, PvP ranks, healer marks and click to target": "Marcs d'enemics: colors de classe, barres de salut, rangs JcJ, marques de sanador i selecció amb un clic"
   }
  }
 };

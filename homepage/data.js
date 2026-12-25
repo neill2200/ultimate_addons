@@ -118,6 +118,7 @@ window.SITE = {
       ],
       slides: [
         shot("ubg/ultimatebattlegrounds_banner", "Ultimate Battlegrounds overview: live panel, match summary and settings"),
+        shot("ubg/ub_enemy_frames", "Enemy frames: class colors, health bars, PvP ranks, healer marks and click to target"),
         shot("ubg/ub_queue_panel", "Queue panel with honor, marks, reputation bars and queue times"),
         shot("ubg/ub_warsong_gulch", "Warsong Gulch flag carriers and match summary"),
         shot("ubg/ub_arathi_basin", "Arathi Basin base ownership and match summary"),

@@ -127,8 +127,11 @@ local function ReadEnemies()
                 if i == 1 then LogFields(info, count) end
                 name, faction = UBG.Clean(info.name), UBG.Clean(info.faction)
                 token, className = UBG.Clean(info.classToken), UBG.Clean(info.className)
-                local rk = UBG.Clean(info.rank or info.pvpRank or info.honorRank or info.pvpTitle)
-                if type(rk) == "number" and name then SetRank(Short(name), RankOfRaw(rk), nil, "scoreboard") end
+                -- (each field cleaned on its own: "a or b" on a hidden value is an error)
+                for _, key in ipairs({ "rank", "pvpRank", "honorRank", "pvpTitle" }) do
+                    local rk = UBG.Clean(info[key])
+                    if type(rk) == "number" and name then SetRank(Short(name), RankOfRaw(rk), nil, "scoreboard " .. key); break end
+                end
                 -- Forever may keep the rank in the newer honorLevel field (1-14)
                 local hl = UBG.Clean(info.honorLevel)
                 if type(hl) == "number" and hl >= 1 and hl <= 14 and name then SetRank(Short(name), hl, nil, "scoreboard honorLevel") end
@@ -641,6 +644,8 @@ local EXAMPLE = {
     { name = "Drekthar", class = "WARRIOR" }, { name = "Nekros", class = "WARLOCK" },
 }
 
+local readErr -- the battleground whose scoreboard read error was logged
+
 local function Draw(list)
     local L = UBG.L
     -- group by class: the biggest group first
@@ -730,7 +735,13 @@ function M.Update()
             ranks[e.name] = n and { n = n } or nil
         end
     else
-        lastList = ReadEnemies()
+        -- a reading error must not empty the window: keep the last list and log it
+        local ok, list = pcall(ReadEnemies)
+        if ok then lastList = list
+        elseif readErr ~= UBG.bg then
+            readErr = UBG.bg
+            UBG:Log("Enemies: scoreboard read error: " .. tostring(list))
+        end
     end
     Place()
     Draw(lastList)
