@@ -451,7 +451,11 @@ local function Row(i)
     end
     local L = UBG.L
     r.itemZone = Zone(r.icon, r.name, function(row)
-        if row.owned then GameTooltip:SetText(L.GEAR_OWNED, 0.7, 0.7, 0.7)
+        if row.better and row.betterLoc then
+            GameTooltip:SetText(string.format(L.GEAR_SEAL_DONE, _G[row.betterLoc] or "?", row.better), 0.7, 0.7, 0.7, 1, true)
+        elseif row.better then
+            GameTooltip:SetText(string.format(L.GEAR_BETTER, row.better), 0.7, 0.7, 0.7, 1, true)
+        elseif row.owned then GameTooltip:SetText(L.GEAR_OWNED, 0.7, 0.7, 0.7)
         else pcall(GameTooltip.SetItemByID, GameTooltip, row.id) end
         return true
     end)
@@ -504,6 +508,70 @@ local function Head(i)
     return h
 end
 
+-- Better pieces you already have: the best epic (or better) armor you own
+-- for each slot, worn or in the bags. A blue piece with a lower item level is
+-- then no use any more, and neither is the seal that upgrades that slot.
+local ARMOR_LOCS = {
+    INVTYPE_HEAD = true, INVTYPE_SHOULDER = true, INVTYPE_CHEST = true, INVTYPE_WRIST = true,
+    INVTYPE_HAND = true, INVTYPE_WAIST = true, INVTYPE_LEGS = true, INVTYPE_FEET = true,
+}
+local function NormLoc(loc) return loc == "INVTYPE_ROBE" and "INVTYPE_CHEST" or loc end
+
+local function BestOwned()
+    local best = {}
+    local function Check(link)
+        if type(link) ~= "string" then return end
+        local name, _, q, ilvl, _, _, _, _, loc = GetInfo(link)
+        loc = NormLoc(loc)
+        if name and ARMOR_LOCS[loc] and type(q) == "number" and q >= 4 and type(ilvl) == "number" then
+            if not best[loc] or ilvl > best[loc].ilvl then best[loc] = { name = name, ilvl = ilvl } end
+        end
+    end
+    for slot = 1, 19 do Check(UBG.Clean(UBG.Call(GetInventoryItemLink, "player", slot))) end
+    local C = C_Container
+    local NumSlots = (C and C.GetContainerNumSlots) or GetContainerNumSlots
+    local ItemLink = (C and C.GetContainerItemLink) or GetContainerItemLink
+    if NumSlots and ItemLink then
+        for bag = 0, (NUM_BAG_SLOTS or 4) + 1 do
+            for i = 1, UBG.Call(NumSlots, bag) or 0 do Check(UBG.Clean(UBG.Call(ItemLink, bag, i))) end
+        end
+    end
+    return best
+end
+
+-- Which slot a seal upgrades: the slot's name in the seal's name or tooltip
+-- ("Premier Emboldened Wrist Seal", "...to upgrade Wrist armor")
+local sealLoc = {}
+local function SealLoc(id)
+    if sealLoc[id] ~= nil then return sealLoc[id] or nil end
+    local texts = {}
+    local name = GetInfo(id)
+    if not name then return nil end -- not loaded yet: try again next time
+    texts[1] = name
+    if C_TooltipInfo and C_TooltipInfo.GetItemByID then
+        local ok, data = pcall(C_TooltipInfo.GetItemByID, id)
+        if ok and data and data.lines then
+            for _, line in ipairs(data.lines) do
+                local t = UBG.Clean(line.leftText)
+                if type(t) == "string" then texts[#texts + 1] = t end
+            end
+        end
+    end
+    for _, t in ipairs(texts) do
+        for loc in pairs(ARMOR_LOCS) do
+            local word = _G[loc]
+            -- "Hands" may be "Hand Seal", "Legs" "Leg Seal": the word without its last s too
+            local short = type(word) == "string" and word:gsub("s$", "") or nil
+            if type(word) == "string" and word ~= "" and (t:find(word, 1, true) or (#short >= 3 and t:find(short, 1, true))) then
+                sealLoc[id] = loc
+                return loc
+            end
+        end
+    end
+    sealLoc[id] = false
+    return nil
+end
+
 local missing = false
 local function Draw()
     local w = UBG.modules.Wallet
@@ -512,7 +580,9 @@ local function Draw()
     local y, ri = 4, 0
     missing = false
     frame.noteUsed = false
+    local best = BestOwned()
     for gi, g in ipairs(Groups()) do
+        local gkey = g.key
         local h = Head(gi)
         h:ClearAllPoints()
         h:SetPoint("TOPLEFT", frame, "TOPLEFT", 2, -y)
@@ -549,6 +619,19 @@ local function Draw()
             r.name:SetText(name or "...")
             -- Already obtained (in the bags, worn or in the bank): greyed out
             local owned = Owned(e.id)
+            -- or no use any more: a better piece (or the seal's epic) is already yours
+            r.better, r.betterLoc = nil, nil
+            if not owned then
+                local loc = gkey == "seals" and SealLoc(e.id) or (gkey == "armor" and NormLoc(Instant(e.id)))
+                local b = loc and best[loc]
+                if b and gkey == "seals" then
+                    r.better, r.betterLoc = b.name, loc
+                elseif b and gkey == "armor" then
+                    local _, _, _, ilvl = GetInfo(e.id)
+                    if (quality or 0) < 4 and type(ilvl) == "number" and b.ilvl > ilvl then r.better = b.name end
+                end
+                owned = r.better ~= nil
+            end
             r.owned = owned
             local qc = quality and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality]
             if owned then r.name:SetTextColor(0.5, 0.5, 0.5)
