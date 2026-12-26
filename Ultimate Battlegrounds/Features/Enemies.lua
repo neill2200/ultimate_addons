@@ -186,7 +186,19 @@ local CLASS_TEX = "Interface\\WorldStateFrame\\Icons-Classes"
 -- colour and the name on it. The health is known while the player is on a
 -- nameplate, your target, focus or mouseover; otherwise the box is dimmed
 -- with the last health seen.
-local CELL_H, CELL_GAP, COLS = 34, 2, 2
+local CELL_H, CELL_GAP = 34, 2
+local GROUP_SIZE, GROUP_GAP = 5, 8 -- like the raid frames: groups of 5, one column each
+
+-- the width of one box (two groups side by side fit the panel's width) and
+-- of the whole window for that many groups
+local function CellWidth(parent)
+    local inner = (parent and parent:GetWidth() or 240) - 2 * (PAD - 2)
+    return (inner - GROUP_GAP) / 2
+end
+local function WindowWidth(parent, groups)
+    groups = math.max(2, groups or 2)
+    return 2 * (PAD - 2) + groups * CellWidth(parent) + (groups - 1) * GROUP_GAP
+end
 local BAR_TEX = "Interface\\RaidFrame\\Raid-Bar-Hp-Fill"
 local BAR_BG = "Interface\\RaidFrame\\Raid-Bar-Hp-Bg"
 
@@ -321,6 +333,19 @@ end
 -- on UIParent over the boxes and are only moved and renamed out of combat.
 local clickers = {}
 local PlaceClickers -- below
+-- Alt + click in combat must change what Shift + click posts at once. The
+-- addon's own code can't touch the button then, but the game's secure
+-- snippets can: this one swaps the post text on the button itself.
+local secureHeader = CreateFrame("Frame", nil, UIParent, "SecureHandlerBaseTemplate")
+local MARK_SNIPPET = [[
+    -- only on the half of the click the game acts on (key down or key up)
+    local onDown = self:GetAttribute("ubg-keydown") and true or false
+    if button == "LeftButton" and (down and true or false) == onDown and IsAltKeyDown() and not IsShiftKeyDown() then
+        local h = not self:GetAttribute("ubg-healer")
+        self:SetAttribute("ubg-healer", h)
+        self:SetAttribute("shift-macrotext1", self:GetAttribute(h and "ubg-post-h" or "ubg-post"))
+    end
+]]
 local function Clicker(i)
     local b = clickers[i]
     if b then return b end
@@ -336,11 +361,17 @@ local function Clicker(i)
     -- an action type the game doesn't know calls the button's own function
     -- of that name: the click itself is handled by the game, once
     b:SetAttribute("alt-type1", "ubgMarkHealer")
+    if SecureHandlerWrapScript then
+        b.ubgWrapped = pcall(SecureHandlerWrapScript, b, "OnClick", secureHeader, MARK_SNIPPET)
+    end
     b.ubgMarkHealer = function(self)
         local r = win and win.rows[self.index]
         local e = r and r.e
         if not e then return end
-        healers[e.name] = not healers[e.name] or nil
+        -- the secure snippet above has just flipped the button's mark: follow it
+        local mark
+        if self.ubgWrapped then mark = self:GetAttribute("ubg-healer") else mark = not healers[e.name] end
+        healers[e.name] = mark and true or nil
         ShowMark(r, healers[e.name] and true or false)
         if GameTooltip:IsOwned(self) then ShowTip(self, e) end
         -- the Shift + click post says "is HEALER" from now on (in combat:
@@ -377,14 +408,29 @@ PlaceClickers = function()
                     b:ClearAllPoints()
                     b:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", l * sc, t * sc)
                     b:SetSize((rt - l) * sc, (t - bt) * sc)
+                    b:SetAttribute("ubg-keydown", GetCVarBool and GetCVarBool("ActionButtonUseKeyDown") or false)
                     local who = r.e.full or r.e.name
                     local healer = healers[r.e.name] and true or false
                     local text = "/targetexact " .. who
-                    if b.text ~= text or b.healer ~= healer then
-                        b.text, b.healer = text, healer
+                    -- with the PvP rank when known: "Pahuk Wakan (Rank 8 Knight-Captain)"
+                    local rk = ranks[r.e.name]
+                    local rankText = ""
+                    if rk and rk.n then
+                        local en = RANK_TITLES[rk.n]
+                        local title = rk.title
+                        -- chat is English: only an English title goes in
+                        if title and not (en and (en[1] == title or en[2] == title)) then title = nil end
+                        rankText = " (Rank " .. rk.n .. (title and (" " .. title) or "") .. ")"
+                    end
+                    if b.text ~= text or b.healer ~= healer or b.rankText ~= rankText then
+                        b.text, b.healer, b.rankText = text, healer, rankText
                         b:SetAttribute("macrotext", text)
                         -- chat posts are always English (players of every language)
-                        b:SetAttribute("shift-macrotext1", "/i Ultimate BGs - " .. who .. (healer and " is HEALER" or ""))
+                        local post = "/i Ultimate BGs - " .. who .. rankText
+                        b:SetAttribute("ubg-post", post)
+                        b:SetAttribute("ubg-post-h", post .. " is HEALER")
+                        b:SetAttribute("ubg-healer", healer)
+                        b:SetAttribute("shift-macrotext1", healer and (post .. " is HEALER") or post)
                     end
                     b:Show()
                 end
@@ -616,7 +662,7 @@ Place = function()
     if win.isMoving then return end
     local sc = math.max(0.5, math.min(1.5, tonumber(M.db.scale) or 0.8))
     if math.abs((win:GetScale() or 1) - sc) > 0.001 then win:SetScale(sc) end
-    win:SetWidth(parent:GetWidth())
+    win:SetWidth(WindowWidth(parent, win.groups))
     local pos = M.db.pos
     if pos and not pos.ui then M.db.pos = nil; pos = nil end -- saved before the grip: back by the panel
     if pos then
@@ -629,7 +675,7 @@ Place = function()
     win:ClearAllPoints()
     local r = parent:GetRight()
     local sw = UIParent:GetRight() / parent:GetEffectiveScale() * UIParent:GetEffectiveScale()
-    if r and sw and r + parent:GetWidth() + 4 > sw then
+    if r and sw and r + win:GetWidth() * win:GetScale() + 4 > sw then
         win:SetPoint("TOPRIGHT", parent, "TOPLEFT", -4, 0)
     else
         win:SetPoint("TOPLEFT", parent, "TOPRIGHT", 4, 0)
@@ -661,10 +707,12 @@ local function Draw(list)
         return tostring(a.title) < tostring(b.title)
     end)
     win.title:SetText(string.format(L.EN_TITLE, #list))
-    -- one grid, the players of a class side by side (no class headings:
-    -- the colour tells the class)
-    local y, ri, col = 22, 0, 0
-    local cw = ((win.list:GetWidth() or 240) - CELL_GAP * (COLS - 1)) / COLS
+    -- groups of 5 like the raid frames: one column per group, side by side
+    -- (sorted by class, no class headings: the colour tells the class)
+    local groups = math.max(1, math.ceil(math.min(#list, MAX_ROWS) / GROUP_SIZE))
+    if win.groups ~= groups then win.groups = groups; Place() end
+    local top, ri = 22, 0
+    local cw = CellWidth(win:GetParent())
     for _, g in ipairs(order) do
         table.sort(g.list, function(a, b)
             return a.name < b.name
@@ -676,15 +724,14 @@ local function Draw(list)
             r.e = e
             r:ClearAllPoints()
             r:SetWidth(cw)
-            r:SetPoint("TOPLEFT", win.list, "TOPLEFT", col * (cw + CELL_GAP), -y)
+            local col, slot = math.floor((ri - 1) / GROUP_SIZE), (ri - 1) % GROUP_SIZE
+            r:SetPoint("TOPLEFT", win.list, "TOPLEFT", col * (cw + GROUP_GAP), -(top + slot * (CELL_H + CELL_GAP)))
             PaintHealth(r)
             ShowMark(r, healers[e.name] and true or false)
             r:Show()
-            col = col + 1
-            if col >= COLS then col = 0; y = y + CELL_H + CELL_GAP end
         end
     end
-    if col > 0 then y = y + CELL_H + CELL_GAP end
+    local y = top + math.min(ri, GROUP_SIZE) * (CELL_H + CELL_GAP)
     for i = ri + 1, #win.rows do win.rows[i]:Hide() end
     win.note:SetShown(#list == 0)
     if #list == 0 then
@@ -748,9 +795,26 @@ function M.Update()
     win:Show()
 end
 
+-- The list came back empty in a running match (it happens): ask the game
+-- for the scoreboard again, with its filter on both teams (a scoreboard
+-- left on "my faction" only lists your own team)
+local refetchLogged
+local function Refetch()
+    if not UBG.bg or M.testing or #lastList > 0 then return end
+    if SetBattlefieldScoreFaction then pcall(SetBattlefieldScoreFaction, nil) end
+    if RequestBattlefieldScoreData then pcall(RequestBattlefieldScoreData) end
+    if refetchLogged ~= UBG.bg then
+        refetchLogged = UBG.bg
+        UBG:Log(string.format("Enemies: list empty (%s scoreboard lines), scoreboard asked again",
+            tostring(UBG.Call(GetNumBattlefieldScores))))
+    end
+end
+M.Refetch = Refetch
+
 function M.Toggle()
     M.db.show = not M.db.show
     M.Update()
+    if M.db.show then Refetch() end
     local mw = UBG.modules.MapWindow
     if mw and mw.EnemyLabel then mw.EnemyLabel() end
 end
@@ -784,6 +848,13 @@ driver:SetScript("OnUpdate", function(self, e)
         for _, r in ipairs(win.rows) do if r:IsShown() and r.e then PaintHealth(r) end end
     end
     PlaceClickers()
+    -- still empty while shown: ask again every 5 s
+    if want and win and #lastList == 0 and UBG.bg and not M.testing then
+        self.retry = (self.retry or 0) + 0.5
+        if self.retry >= 5 then self.retry = 0; Refetch() end
+    else
+        self.retry = 0
+    end
 end)
 
 function M:Enable()
