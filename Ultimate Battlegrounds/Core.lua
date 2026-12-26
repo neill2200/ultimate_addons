@@ -10,7 +10,7 @@
 local ADDON_NAME, UBG = ...
 _G.UltimateBattlegrounds = UBG
 
-UBG.version = "0.2.3-beta"
+UBG.version = "0.2.4-beta"
 UBG.color = "e6cc80"
 UBG.rgb = { 0.90, 0.80, 0.50 }
 UBG.MEDIA = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Media\\"
