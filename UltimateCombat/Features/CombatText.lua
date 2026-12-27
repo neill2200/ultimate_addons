@@ -277,6 +277,7 @@ local function Acquire(area)
     local fs = table.remove(pool)
     if not fs then fs = area:CreateFontString(nil, "OVERLAY") end
     fs:SetParent(area)
+    if fs.SetTextScale then fs:SetTextScale(1) end -- (it may have been let go in the middle of a pop)
     fs:Show()
     return fs
 end
@@ -446,7 +447,13 @@ local function UpdatePop(t, age)
             local d = (age - POP_UP) / POP_DOWN
             k = POP_SCALE - (POP_SCALE - 1) * (1 - (1 - d) * (1 - d))
         end
-        t.fs:SetFont(Font(), math.floor(t.size * k + 0.5), "OUTLINE")
+        -- scaled, not a new font size every frame: the game has to draw all
+        -- letters again for each new size
+        if t.fs.SetTextScale then
+            t.fs:SetTextScale(k)
+        else
+            t.fs:SetFont(Font(), math.floor(t.size * k + 0.5), "OUTLINE")
+        end
         -- gold at first, its own colour once it has settled
         local c = math.min(1, age / (POP_UP + POP_DOWN))
         t.fs:SetTextColor(POP_COLOR[1] + (t.color[1] - POP_COLOR[1]) * c,
@@ -454,7 +461,7 @@ local function UpdatePop(t, age)
                           POP_COLOR[3] + (t.color[3] - POP_COLOR[3]) * c)
     elseif not t.popDone then
         t.popDone = true
-        t.fs:SetFont(Font(), t.size, "OUTLINE")
+        if t.fs.SetTextScale then t.fs:SetTextScale(1) else t.fs:SetFont(Font(), t.size, "OUTLINE") end
         t.fs:SetTextColor(t.color[1], t.color[2], t.color[3])
     end
 end

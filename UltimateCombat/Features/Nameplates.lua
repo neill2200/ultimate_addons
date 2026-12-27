@@ -118,17 +118,32 @@ local PlaceCastBar    -- (the game's cast bar, defined further down)
 -- (only plain Lua here: the hooks that call this can be nested deep inside the
 -- game's own Show / Hide chains, where any call into the game's functions - even
 -- C_Timer.After - can run out of C stack. A frame update picks the work up.)
+--
+-- Lining up the icons of a plate ("laterStack") is the expensive job. In a big
+-- pull every plate asks for it at once, so only a few run per frame (at least
+-- one, at most STACKS_PER_FRAME, and no new one after STACK_BUDGET ms); the
+-- others keep their place in the queue for the next frames.
+local STACKS_PER_FRAME, STACK_BUDGET = 4, 1.5
 local laterQueue = {}
 local laterFrame = CreateFrame("Frame")
 laterFrame:SetScript("OnUpdate", function()
     if #laterQueue == 0 then return end
     local list = laterQueue
     laterQueue = {}
+    local started = debugprofilestop and debugprofilestop()
+    local stacks = 0
     for i = 1, #list do
         local job = list[i]
         local np = job.np
-        np[job.key] = nil
-        if np.unit and np.root then pcall(job.fn, np) end
+        local heavy = job.key == "laterStack" and np.unit
+        if heavy and stacks > 0 and (stacks >= STACKS_PER_FRAME
+           or (started and debugprofilestop() - started >= STACK_BUDGET)) then
+            laterQueue[#laterQueue + 1] = job -- (np[job.key] stays set: it is still queued)
+        else
+            if heavy then stacks = stacks + 1 end
+            np[job.key] = nil
+            if np.unit and np.root then pcall(job.fn, np) end
+        end
     end
 end)
 local function Later(np, key, fn)
@@ -607,7 +622,6 @@ local function ApplyTarget(np)
     np.isTarget = isTarget
     local show = O("highlight") and isTarget       -- the highlighted one
     local dim = O("highlight") and not isTarget    -- the others
-    np.root:SetScale(show and TARGET_SCALE or 1)
     -- tagged by another player (you get no credit): grey, like the game's own plate
     local tapped = np.unit and IsTapped(np) or false
 
@@ -623,7 +637,6 @@ local function ApplyTarget(np)
         r, g, b = (r * 0.6 + grey * 0.4) * 0.65, (g * 0.6 + grey * 0.4) * 0.65, (b * 0.6 + grey * 0.4) * 0.65
     end
     if tapped then r, g, b = 0.5, 0.5, 0.5 end
-    np.bar:SetStatusBarColor(r, g, b)
 
     -- is this enemy attacking you? Then the plate blinks.
     local attacksMe = false
@@ -638,6 +651,15 @@ local function ApplyTarget(np)
     if tapped then attacksMe = false end
     np.attacksMe = attacksMe
 
+    -- Threat and flag events come many times a second in a big fight, mostly
+    -- without changing anything here: then the plate already looks right.
+    local sig = style .. ":" .. key .. (show and "S" or "") .. (dim and "D" or "") .. (tapped and "T" or "")
+        .. (neutral and "N" or "") .. (attacksMe and "A" or "")
+    if np.targetSig == sig then return end
+    np.targetSig = sig
+
+    np.root:SetScale(show and TARGET_SCALE or 1)
+    np.bar:SetStatusBarColor(r, g, b)
     np.root:SetScript("OnUpdate", nil)
     local function Beat() return 0.5 + 0.5 * math.sin(GetTime() * 6) end
     if style == "berserk" then
@@ -1063,13 +1085,24 @@ local function CrowdControlFrames(uf) return Frames(CCEntries(uf)) end
 local STACK = { "elite", "marker", "cc", "debuffs" } -- the buffs / debuffs come last: the others push them along
 local STACK_GAP = 2
 
+-- (Finding them means going through everything on the game's plate, so what was
+-- found is kept for a few seconds. "Nothing found" is not kept: the game may add
+-- the frame any moment.)
+local FRAMES_KEEP = 3
 local function RealFrames(np, kind)
     local uf = np.plate and np.plate.UnitFrame
     if not uf then return {} end
-    if kind == "marker" then return Frames(MarkerEntries(uf)) end
-    if kind == "cc" then return CrowdControlFrames(uf) end
-    if kind == "debuffs" then return Frames(AuraEntries(uf)) end
-    return {}
+    local kept = np.foundFrames and np.foundFrames[kind]
+    local now = GetTime()
+    if kept and kept.uf == uf and now - kept.t < FRAMES_KEEP then return kept.list end
+    local list
+    if kind == "marker" then list = Frames(MarkerEntries(uf))
+    elseif kind == "cc" then list = CrowdControlFrames(uf)
+    elseif kind == "debuffs" then list = Frames(AuraEntries(uf))
+    else return {} end
+    np.foundFrames = np.foundFrames or {}
+    np.foundFrames[kind] = #list > 0 and { uf = uf, t = now, list = list } or nil
+    return list
 end
 
 local function FrameWidth(list, fallback)
@@ -2224,11 +2257,6 @@ PlaceCastBar = function(np)
     UpdateCast(np)
 end
 
-local function ApplyLayout(np)
-    SyncPositions()
-    Restack(np)
-end
-
 -- The plate goes away or turns friendly: give the game's frames back.
 local function ResetLayout(plate)
     local uf = plate and plate.UnitFrame
@@ -2258,12 +2286,13 @@ local function ResetLayout(plate)
 end
 
 local function Refresh(np)
+    np.targetSig, np.foundFrames = nil, nil -- (draw and look up everything anew)
     HideGameElite(np)
-    ApplyLayout(np)
+    SyncPositions()
     if np.pvUntil then RefreshPreview(np) end
     Layout(np)
     ApplyTarget(np)
-    UpdateInfo(np)
+    UpdateInfo(np) -- (also lines the icons up)
     UpdateHealth(np)
 end
 
@@ -2386,8 +2415,15 @@ events:SetScript("OnEvent", function(_, event, unit, castGUID, spellID)
         if type(unit) == "string" and not UC.IsSecret(unit) then
             for _, np in pairs(active) do
                 if np.mirrored and np.unit == unit then
-                    Later(np, "laterStack", Restack)
-                    C_Timer.After(0.2, function() if np.unit then Later(np, "laterStack", Restack) end end)
+                    -- at once, then at most every 0.2 seconds while more changes come
+                    if not np.auraWait then
+                        np.auraWait = true
+                        Later(np, "laterStack", Restack)
+                        C_Timer.After(0.2, function()
+                            np.auraWait = nil
+                            if np.unit then Later(np, "laterStack", Restack) end
+                        end)
+                    end
                 end
             end
         end
@@ -2397,7 +2433,7 @@ events:SetScript("OnEvent", function(_, event, unit, castGUID, spellID)
         ForEach(function(np) Later(np, "laterMark", Restack) end)
     elseif event == "UNIT_TARGET" or event == "UNIT_FLAGS" or event == "UNIT_THREAT_SITUATION_UPDATE" or event == "UNIT_THREAT_LIST_UPDATE" then
         for _, np in pairs(active) do
-            if np.unit and (np.unit == unit or not unit) then ApplyTarget(np) end
+            if np.unit and (np.unit == unit or not unit) then Later(np, "laterTarget", ApplyTarget) end
         end
     end
 end)

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.5-beta
+
+### Fixed
+- **Fewer FPS drops in big pulls with the nameplates on.** The icons of all enemy plates were lined up again in the same frame, twice a second and at every debuff change. The work is now spread over several frames, debuff changes on one plate are handled at most every 0.2 seconds (plus a last look), threat changes redraw a plate only when something on it changes, and the game's icon frames are no longer searched for every time.
+- **Your buff list is read once and shared.** The racial icons and the class modules each read the whole list several times, many times a second. It is now read again only when your buffs change, when combat starts or ends, and at least once a second.
+- **Bouncing crits scale the text** instead of setting a new font size every frame.
+
 ## 0.6.4-beta
 
 ### Added

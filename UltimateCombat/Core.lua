@@ -22,7 +22,7 @@
 local ADDON_NAME, UC = ...
 _G.UltimateCombat = UC
 
-UC.version = "0.6.4-beta"
+UC.version = "0.6.5-beta"
 -- Version of the interface class modules talk to. A class module says which
 -- version it was written for (info.api); it works if that is between
 -- API_MIN and API. Add new functions instead of changing existing ones, and
@@ -158,6 +158,43 @@ function UC.FindInSpellbook(names)
     if firstName then return firstID, firstName, firstIcon, all end
 end
 
+-- Your buff list, read once and shared by everything that asks (racials and
+-- the class modules look for several buffs, many times a second). Read again
+-- when your buffs change, when combat starts or ends (what the game hides
+-- changes then), and after a second in any case.
+-- buffs.ends: "absent" = the list was read to its end, "hidden" = the game
+-- stopped us there.
+local buffs
+local BUFFS_KEEP = 1
+do
+    local f = CreateFrame("Frame")
+    f:RegisterUnitEvent("UNIT_AURA", "player")
+    f:RegisterEvent("PLAYER_REGEN_DISABLED")
+    f:RegisterEvent("PLAYER_REGEN_ENABLED")
+    f:RegisterEvent("PLAYER_ENTERING_WORLD")
+    f:SetScript("OnEvent", function() buffs = nil end)
+end
+local function PlayerBuffs()
+    local now = GetTime()
+    if buffs and now - buffs.t < BUFFS_KEEP then return buffs end
+    local list = { t = now, ends = "absent" }
+    for i = 1, 40 do
+        local ok, aura = pcall(C_UnitAuras.GetAuraDataByIndex, "player", i, "HELPFUL")
+        if not ok or UC.IsSecret(aura) then list.ends = "hidden"; break end
+        if aura == nil then break end
+        local okI, rawID = pcall(function() return aura.spellId end)
+        local okN, rawName = pcall(function() return aura.name end)
+        local id, n = okI and UC.Clean(rawID) or nil, okN and UC.Clean(rawName) or nil
+        list[i] = {
+            aura = aura, id = id, name = type(n) == "string" and n:lower() or nil,
+            -- its name / spell ID is hidden, so "not found" can't be believed
+            blind = not okI or not okN or UC.IsSecret(rawID) or UC.IsSecret(rawName),
+        }
+    end
+    buffs = list
+    return list
+end
+
 -- Looks for a buff on the player by spell ID (any rank) or name.
 -- Returns "found", auraData  |  "absent"  |  "hidden" (game blocks buff
 -- reading, e.g. in combat). Every call is protected, so a blocked read
@@ -195,13 +232,12 @@ function UC.FindPlayerAura(name, spellIDs)
     end
 
     if C_UnitAuras and C_UnitAuras.GetAuraDataByIndex then
-        for i = 1, 40 do
-            local ok, aura = pcall(C_UnitAuras.GetAuraDataByIndex, "player", i, "HELPFUL")
-            if not ok or UC.IsSecret(aura) then return "hidden" end
-            if aura == nil then return blind and "hidden" or "absent" end
-            if Matches(aura) then return "found", aura end
+        local list = PlayerBuffs()
+        for _, b in ipairs(list) do
+            if (b.id and ids[b.id]) or (lname and b.name == lname) then return "found", b.aura end
+            if b.blind then blind = true end
         end
-        return blind and "hidden" or "absent"
+        return blind and "hidden" or list.ends
     end
 
     if UnitBuff then

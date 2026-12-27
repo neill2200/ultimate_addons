@@ -315,6 +315,7 @@ local function WatchUnit(unit, now)
     end
 end
 
+local lastPlateScan = -1
 local function WatchTargetDeath()
     local now = GetTime()
     -- Target: alive -> dead while you watched it.
@@ -327,6 +328,9 @@ local function WatchTargetDeath()
     watchedTargetAlive = guid ~= nil and dead == false
 
     WatchUnit("target", now)
+    -- (the alerts can be checked 50 times a second in a fight: ten times is enough here)
+    if now >= lastPlateScan and now - lastPlateScan < 0.1 then return end
+    lastPlateScan = now
     for i = 1, 40 do WatchUnit("nameplate" .. i, now) end
     -- Forget enemies not seen for a while.
     for g, t in pairs(fighting) do

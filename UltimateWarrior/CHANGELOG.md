@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3.16
+
+### Fixed
+- **Less work in big fights.** Victory Rush's search for dying enemies on all nameplates runs at most ten times a second, instead of up to 50.
+
 ## 2.3.15
 
 ### Added
