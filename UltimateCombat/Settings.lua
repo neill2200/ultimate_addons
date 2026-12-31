@@ -498,6 +498,17 @@ local function NameplateEntries()
         styleRadios[c] = true
         return c
     end
+    -- so does the extra size of the target (there it doesn't need the highlight)
+    local function TargetSize()
+        local t = { kind = "stepper", beside = true, text = L.S_NP_TARGETSIZE, tip = L.S_NP_TARGETSIZE_TIP,
+                    display = string.format("+%d%%", np.db.targetBigger or 25),
+                    disabled = not (np.db.highlight or np.db.mini),
+                    change = function(d)
+                        np.db.targetBigger = math.max(0, math.min(100, (np.db.targetBigger or 25) + d * 5)); Apply()
+                    end }
+        styleRadios[t] = true
+        return t
+    end
     local e = {
         { kind = "check", text = L.S_ENABLED, checked = np.enabled,
           func = function() ToggleModule("Nameplates", not np.enabled) end },
@@ -523,6 +534,7 @@ local function NameplateEntries()
           func = function() np.db.showPercent = not np.db.showPercent; Apply() end },
         { kind = "check", text = L.S_NP_TARGET, tip = L.S_NP_TARGET_TIP, checked = np.db.highlight,
           func = function() np.db.highlight = not np.db.highlight; Apply() end },
+        TargetSize(), -- (beside the highlight, which it belongs to)
         ClassCheck(),
         { kind = "stepper", text = L.S_NP_WIDTH, display = tostring(np.db.width),
           change = function(d) np.db.width = math.max(80, math.min(240, np.db.width + d * 10)); Apply() end },
@@ -1096,12 +1108,15 @@ Render = function()
     local y = -8
     local top = y
     local rowX, rowKind -- radios (or inline checks) of one group stand side by side
+    local checkEnd, checkY -- where the check just drawn ends (a stepper with "beside" stands in its row)
 
     for _, e in ipairs(Safe(def.build) or {}) do
         local x = 6
         local inRow = e.kind == "radio" or e.inline
         if rowX and (not inRow or e.kind ~= rowKind) then rowX = nil; y = y - 26 end -- close the row
         x = x + (e.indent or 0)
+        local besideX, besideY = e.beside and checkEnd, checkY
+        checkEnd = nil
         if e.kind == "section" then
             if y < top - 50 then y = y - 10 end
             if e.text and e.text ~= "" then
@@ -1156,6 +1171,7 @@ Render = function()
                 rowX = rowX + width
             else
                 w:SetPoint("TOPLEFT", c, "TOPLEFT", x, y)
+                checkEnd, checkY = x + w:GetWidth() + gap + math.ceil(w.label:GetStringWidth()) + (e.icon and 22 or 0), y
                 y = y - 26
             end
             w:SetChecked(e.checked and true or false)
@@ -1169,8 +1185,15 @@ Render = function()
             local w = Acquire("stepper", c)
             w.entry = e
             w:ClearAllPoints()
-            w:SetPoint("TOPLEFT", c, "TOPLEFT", x, y)
             w.label:SetText(e.text or "")
+            -- in the row of the check before it, or (narrow window, long text) below it
+            local need = 4 + math.ceil(w.label:GetStringWidth()) + 12 + w.minus:GetWidth() + 4 + 56 + 4 + w.plus:GetWidth()
+            local inCheckRow = besideX and besideX + 24 + need <= c:GetWidth() - 10
+            if inCheckRow then
+                w:SetPoint("TOPLEFT", c, "TOPLEFT", besideX + 24, besideY)
+            else
+                w:SetPoint("TOPLEFT", c, "TOPLEFT", x, y)
+            end
             w.minus:ClearAllPoints()
             w.minus:SetPoint("LEFT", w.label, "RIGHT", 12, 0)
             w.value:ClearAllPoints()
@@ -1180,7 +1203,7 @@ Render = function()
             w.plus:SetPoint("LEFT", w.value, "RIGHT", 4, 0)
             w:SetAlpha(e.disabled and 0.45 or 1)
             w:Show()
-            y = y - 30
+            if not inCheckRow then y = y - 30 end
         elseif e.kind == "select" then
             local w = Acquire("select", c)
             w.entry = e

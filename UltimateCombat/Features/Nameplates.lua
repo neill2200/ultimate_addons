@@ -46,6 +46,7 @@ local M = {
         showHealth = true,   -- health number, right side of the bar
         showPercent = true,  -- percentage, left side of the bar
         highlight = true,    -- make your target stand out
+        targetBigger = 25,   -- your target's plate is this many percent bigger than the others (0 to 100; with highlight, or on the minimalist plate)
         classIcon = true,    -- class icon on enemy players (not on NPCs)
         classPos = "right",  -- where the class icon sits (see POSITIONS)
         -- where the extras sit around the bar (see POSITIONS)
@@ -61,7 +62,8 @@ local M = {
 
 -- Minimalist plate: a fixed look (a very thin health bar and cast bar without
 -- any text in them, level and name above, the extras at fixed places). While
--- it is on, every other layout setting is ignored: they are read through O().
+-- it is on, every other layout setting is ignored (except the class icon and the
+-- target's extra size): they are read through O().
 local FORCED = {
     style = "minimal", width = 110, showLevel = true, showHealth = false, showPercent = true,
     highlight = false, elite = "hidden", namePos = "top", levelPos = "top",
@@ -100,10 +102,9 @@ local THICK = { berserk = 11, plate = 15, minimal = 10 }
 local TEX_W, TEX_H = 512, 64
 local TRACK_X, TRACK_Y, TRACK_W, TRACK_H = 24, 24, 464, 16
 local PLATE_PAD = 2.5         -- plate rim around the bar (the bar reaches under the rim: no gap)
-local TARGET_SCALE = 1.08
 
 local FILL = {
-    Horde = { 0.86, 0.22, 0.12 },
+    Horde = { 1.00, 0.28, 0.16 },
     Alliance = { 0.30, 0.55, 1.00 },
     Neutral = { 1.00, 0.85, 0.10 },   -- yellow health bar: does not attack until you do
 }
@@ -622,9 +623,10 @@ local function IsNeutral(unit)
 end
 
 -- Your target: bright flames and a pulse (berserk), a brighter rim (plate),
--- a gold outline (minimal), and slightly bigger. An enemy that is attacking
--- you makes its plate blink. Every other enemy is
--- dimmer and greyer, so your target is easy to find.
+-- a gold outline (minimal), and bigger (a setting). An enemy that is attacking
+-- you makes its plate blink. Every other enemy has a dimmer frame, but its
+-- health bar stays bright: the health of a whole pack must be easy to compare
+-- against the black back of the bars.
 local BORDER = {
     Horde = { 1, 0.55, 0.30 },
     Alliance = { 0.55, 0.78, 1 },
@@ -636,10 +638,11 @@ local function ApplyTarget(np)
     np.isTarget = isTarget
     local show = O("highlight") and isTarget       -- the highlighted one
     local dim = O("highlight") and not isTarget    -- the others
+    local big = isTarget and (O("highlight") or M.db.mini) and true or false -- (the minimalist target grows too)
     -- tagged by another player (you get no credit): grey, like the game's own plate
     local tapped = np.unit and IsTapped(np) or false
 
-    -- fill colour: full for your target (or without highlight), dimmer and greyer for the rest
+    -- fill colour: full for your target (or without highlight), only a touch softer for the rest
     -- neutral (yellow in the game) until you attack it; then it is hostile and gets the faction colour
     local neutral = (not tapped) and IsNeutral(np.unit)
     np.neutral = neutral
@@ -648,7 +651,7 @@ local function ApplyTarget(np)
     local r, g, b = fill[1], fill[2], fill[3]
     if dim then
         local grey = (r + g + b) / 3
-        r, g, b = (r * 0.6 + grey * 0.4) * 0.65, (g * 0.6 + grey * 0.4) * 0.65, (b * 0.6 + grey * 0.4) * 0.65
+        r, g, b = (r * 0.9 + grey * 0.1) * 0.9, (g * 0.9 + grey * 0.1) * 0.9, (b * 0.9 + grey * 0.1) * 0.9
     end
     if tapped then r, g, b = 0.5, 0.5, 0.5 end
 
@@ -668,11 +671,19 @@ local function ApplyTarget(np)
     -- Threat and flag events come many times a second in a big fight, mostly
     -- without changing anything here: then the plate already looks right.
     local sig = style .. ":" .. key .. (show and "S" or "") .. (dim and "D" or "") .. (tapped and "T" or "")
-        .. (neutral and "N" or "") .. (attacksMe and "A" or "")
+        .. (neutral and "N" or "") .. (attacksMe and "A" or "") .. (big and "B" or "")
     if np.targetSig == sig then return end
     np.targetSig = sig
 
-    np.root:SetScale(show and TARGET_SCALE or 1)
+    local scale = big and 1 + (O("targetBigger") or 25) / 100 or 1
+    np.root:SetScale(scale)
+    if np.rootScale ~= scale then
+        np.rootScale = scale
+        -- the game's own icons don't grow with our plate: move them to where its icons end now
+        for f in pairs(np.placed or {}) do
+            if f.ucPos and f.ucNp == np and f.ucPut then f:ucPut() end
+        end
+    end
     np.bar:SetStatusBarColor(r, g, b)
     np.root:SetScript("OnUpdate", nil)
     local function Beat() return 0.5 + 0.5 * math.sin(GetTime() * 6) end
@@ -1018,17 +1029,19 @@ local function PlaceGameFrame(f, pos, np, dx, dy)
     f.ucPut = function(self)
         local q = POSITIONS[self.ucPos]
         if not q or self.ucPlacing or UC.IsRestricted(self) then return end
+        -- (the icons before it in the row are ours and grow with the target's plate)
+        local offX = (self.ucDX or 0) * (self.ucNp.rootScale or 1)
         local pt, rel, rp, x, y
         pcall(function() pt, rel, rp, x, y = self:GetPoint(1) end)
         if pt == q[1] and rel == self.ucNp.root and rp == q[2] and type(x) == "number" and type(y) == "number"
-            and math.abs(x - (q[3] + (self.ucDX or 0))) < 0.1 and math.abs(y - (q[4] + (self.ucDY or 0))) < 0.1
+            and math.abs(x - (q[3] + offX)) < 0.1 and math.abs(y - (q[4] + (self.ucDY or 0))) < 0.1
             and self:GetNumPoints() == 1
             and (not self.ucWidth or math.abs((self:GetWidth() or 0) - self.ucWidth) < 0.5) then return end
         self.ucPlacing = true
         UC.touching = "moving a game frame"
         pcall(function()
             self:ClearAllPoints()
-            self:SetPoint(q[1], self.ucNp.root, q[2], q[3] + (self.ucDX or 0), q[4] + (self.ucDY or 0))
+            self:SetPoint(q[1], self.ucNp.root, q[2], q[3] + offX, q[4] + (self.ucDY or 0))
             if self.ucWidth then self:SetWidth(self.ucWidth) end
         end)
         UC.touching = nil

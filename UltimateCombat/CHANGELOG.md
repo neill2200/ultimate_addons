@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.7-beta
+
+### Changed
+- **Nameplates: brighter health bars on enemies you have not targeted.** They were dimmed and greyed so much that the red nearly vanished against the black of the bar. Their health is now easy to compare across a pack, and the red itself is a little lighter.
+- **Nameplates: your target is clearly bigger than all the others** (25% instead of 8%, with "Highlight your target" on).
+
+### Added
+- **Nameplates: "Extra size of your target".** Choose how much bigger your target's nameplate is, from 0 to 100% in steps of 5%. It works on the "Very minimalistic" plate too, where your target used to be the same size as the others.
+
 ## 0.6.6-beta
 
 ### Fixed
