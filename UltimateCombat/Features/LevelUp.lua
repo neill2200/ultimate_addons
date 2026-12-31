@@ -520,4 +520,5 @@ function M:SetTest(on)
     if on then self:Test() end
 end
 
+UC.perfFrames["level-up banner: events"] = events
 UC:RegisterModule("LevelUp", M)

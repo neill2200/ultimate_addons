@@ -771,6 +771,7 @@ function M:Enable()
         incomingArea = CreateArea("UltimateCombatCombatTextIn", UC.L.CT_INCOMING, self.db.incoming)
         outgoingArea = CreateArea("UltimateCombatCombatTextOut", UC.L.CT_TARGET, self.db.outgoing)
         incomingArea:SetScript("OnUpdate", OnUpdate)
+        UC.perfFrames["combat text"] = incomingArea
     end
     self.db.hideInGroup, self.db.groupFilter = nil, nil -- (settings that no longer exist)
     incomingArea:Show()
@@ -890,4 +891,5 @@ function M:SetTest(on)
     if on then self:ShowTestNumbers() end
 end
 
+UC.perfFrames["combat text: events"] = events
 UC:RegisterModule("CombatText", M)

@@ -521,4 +521,5 @@ function M:SetLocked(locked)
     end
 end
 
+UC.perfFrames["announcer: events"] = events
 UC:RegisterModule("Announcer", M)

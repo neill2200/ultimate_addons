@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.6-beta
+
+### Fixed
+- **FPS drops in dungeons and big pulls with the nameplates on.** Every time an enemy's nameplate came into view, all its parts were built anew and the old ones stayed in memory until the next /reload, so the stutter got worse the longer you played. A nameplate now keeps its parts and uses them again for the next enemy.
+- When many nameplates appear at once, they are dressed over several frames (your target first). For a moment a plate can still show the game's own look.
+- Raid marker changes are spread over several frames too, and the search for the game's aura icon template no longer happens in one go.
+- **Your spellbook is read once per change** instead of once for every ability that is looked up.
+
+### Added
+- `/uc perf`: starts measuring the addon; typed again, it shows which part took how long and the worst frames, in a window you can copy from.
+
 ## 0.6.5-beta
 
 ### Fixed

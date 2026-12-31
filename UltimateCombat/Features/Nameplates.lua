@@ -126,11 +126,14 @@ local PlaceCastBar    -- (the game's cast bar, defined further down)
 local STACKS_PER_FRAME, STACK_BUDGET = 4, 1.5
 local laterQueue = {}
 local laterFrame = CreateFrame("Frame")
+local AddWaiting, ScanMixins  -- (more work for the frame update, defined further down)
 laterFrame:SetScript("OnUpdate", function()
+    if ScanMixins then ScanMixins() end
+    local started = debugprofilestop and debugprofilestop()
+    AddWaiting(started)
     if #laterQueue == 0 then return end
     local list = laterQueue
     laterQueue = {}
-    local started = debugprofilestop and debugprofilestop()
     local stacks = 0
     for i = 1, #list do
         local job = list[i]
@@ -263,9 +266,18 @@ end
 -- The game's own health bar and name
 ---------------------------------------------------------------------------
 
-local function DefaultParts(plate)
-    local uf = plate.UnitFrame
+-- What was found on the game's unit frames. A plate comes and goes all the time
+-- (an enemy walks into view, turns away, dies) while its frames stay the same, so
+-- they are searched once, not at every appearance.
+local knownParts, knownElite, knownFrames, knownCastBar = {}, {}, {}, {} -- unit frame -> what was found
+local styled = {} -- unit frame -> true: something of the game on it is hidden or moved by us
+local function Forget(uf)
+    if uf then knownParts[uf], knownElite[uf], knownFrames[uf], knownCastBar[uf] = nil, nil, nil, nil end
+end
+
+local function DefaultParts(plate, uf)
     if not uf then return {} end
+    if knownParts[uf] then return knownParts[uf] end
     local parts, seen = {}, {}
     local function Add(v)
         if type(v) == "table" and v.SetAlpha and not seen[v] then
@@ -317,11 +329,12 @@ local function DefaultParts(plate)
         end)
     end
     Scan(plate); Scan(uf); Scan(container); Scan(uf.healthBar)
+    if #parts > 0 then knownParts[uf] = parts end
     return parts
 end
 
-local function HideDefaults(plate, hide)
-    for _, part in ipairs(DefaultParts(plate)) do
+local function HideDefaults(plate, uf, hide)
+    for _, part in ipairs(DefaultParts(plate, uf)) do
         part.ucHidden = hide
         if hide then
             if not hooked[part] and part.SetAlpha then
@@ -429,9 +442,9 @@ local CAST_ICON_SHIFT = 11
 local function CastWidth() return O("width") - (M.db.mini and CAST_ICON_SHIFT or 0) end
 local function FindCastBar(np)
     if np.castBar == nil then
-        np.castBar = false
         local uf = np.plate and np.plate.UnitFrame
-        if uf then
+        np.castBar = uf and knownCastBar[uf] or false
+        if uf and not np.castBar then
             pcall(function()
                 for k, v in pairs(uf) do
                     if type(k) == "string" and type(v) == "table" and v.SetPoint and v.GetObjectType
@@ -439,6 +452,7 @@ local function FindCastBar(np)
                        and k:lower():find("castbar", 1, true) then np.castBar = v; break end
                 end
             end)
+            if np.castBar then knownCastBar[uf] = np.castBar end
         end
     end
     return np.castBar
@@ -863,8 +877,9 @@ local function UpdateInfo(np)
     np.level:SetText(text)
     -- the game's own colour for this level when we can read it, else ours;
     -- the game colours its text a moment after the plate appears: look again
+    np.levelNow = level
     local function Paint()
-        np.level:SetTextColor(LevelColor(level))
+        np.level:SetTextColor(LevelColor(np.levelNow))
     end
     Paint()
     if np.root and not np.levelLater then
@@ -887,15 +902,15 @@ end
 local function HideGameElite(np)
     local plate = np.plate
     if not plate then return end
+    local uf = plate.UnitFrame
     pcall(function()
-        local seen = {}
+        local seen, list = {}, {}
         local function Hide(v)
             if seen[v] then return end
             seen[v] = true
+            list[#list + 1] = v
             v.ucHidden = true
             np.gameElite = np.gameElite or v
-            np.eliteHidden = np.eliteHidden or {}
-            np.eliteHidden[v] = true -- (given back when the plate goes away or turns friendly)
             if not hooked[v] and v.SetAlpha then
                 hooked[v] = true
                 hooksecurefunc(v, "SetAlpha", function(self, a)
@@ -921,7 +936,13 @@ local function HideGameElite(np)
                 end
             end
         end
-        Look(plate); Look(plate.UnitFrame)
+        if uf and knownElite[uf] then
+            for _, v in ipairs(knownElite[uf]) do Hide(v) end
+        else
+            Look(plate); Look(uf)
+            -- (given back when the plate goes away or turns friendly)
+            if uf and #list > 0 then knownElite[uf] = list end
+        end
     end)
 end
 
@@ -1016,7 +1037,7 @@ local function PlaceGameFrame(f, pos, np, dx, dy)
     if not hooked[f] then
         hooked[f] = true
         hooksecurefunc(f, "SetPoint", function(self)
-            if self.ucPos and not self.ucPlacing and self.ucNp and self.ucNp.root:IsShown() then self:ucPut() end
+            if self.ucPos and self.ucNp and not self.ucPlacing and self.ucNp.root:IsShown() then self:ucPut() end
         end)
     end
     f:ucPut()
@@ -1086,24 +1107,25 @@ local STACK = { "elite", "marker", "cc", "debuffs" } -- the buffs / debuffs come
 local STACK_GAP = 2
 
 -- (Finding them means going through everything on the game's plate, so what was
--- found is kept for a few seconds. "Nothing found" is not kept: the game may add
+-- found is kept for a while. "Nothing found" is not kept: the game may add
 -- the frame any moment.)
-local FRAMES_KEEP = 3
-local function RealFrames(np, kind)
-    local uf = np.plate and np.plate.UnitFrame
+local FRAMES_KEEP = 10
+local function FramesOf(uf, kind)
     if not uf then return {} end
-    local kept = np.foundFrames and np.foundFrames[kind]
+    local known = knownFrames[uf]
+    local kept = known and known[kind]
     local now = GetTime()
-    if kept and kept.uf == uf and now - kept.t < FRAMES_KEEP then return kept.list end
+    if kept and now - kept.t < FRAMES_KEEP then return kept.list end
     local list
     if kind == "marker" then list = Frames(MarkerEntries(uf))
     elseif kind == "cc" then list = CrowdControlFrames(uf)
     elseif kind == "debuffs" then list = Frames(AuraEntries(uf))
     else return {} end
-    np.foundFrames = np.foundFrames or {}
-    np.foundFrames[kind] = #list > 0 and { uf = uf, t = now, list = list } or nil
+    if not known then known = {}; knownFrames[uf] = known end
+    if #list > 0 then known[kind] = { t = now, list = list } end
     return list
 end
+local function RealFrames(np, kind) return FramesOf(np.plate and np.plate.UnitFrame, kind) end
 
 local function FrameWidth(list, fallback)
     for _, f in ipairs(list) do
@@ -1209,14 +1231,24 @@ end
 local function HookAuraMixin(sample)
     if auraMixinHooked or type(sample.SetAura) ~= "function" then return end
     auraMixinHooked = true
-    pcall(function()
-        for k, v in pairs(_G) do
-            if type(k) == "string" and type(v) == "table" and rawget(v, "SetAura") == sample.SetAura and not UC.IsForbidden(v) then
-                hooksecurefunc(v, "SetAura", CaptureAura)
-                break
+    -- The client has far more than ten thousand globals: going through them at once
+    -- stopped the game for a moment, so a slice of them is looked at per frame.
+    local wanted, key = sample.SetAura, nil
+    ScanMixins = function()
+        local ok, more = pcall(function()
+            for _ = 1, 1500 do
+                local v
+                key, v = next(_G, key)
+                if key == nil then return false end
+                if type(key) == "string" and type(v) == "table" and rawget(v, "SetAura") == wanted and not UC.IsForbidden(v) then
+                    hooksecurefunc(v, "SetAura", CaptureAura)
+                    return false
+                end
             end
-        end
-    end)
+            return true
+        end)
+        if not ok or not more then ScanMixins = nil end
+    end
 end
 
 -- crowd = true: the icons of the crowd control lists; false: the debuff icons
@@ -2051,32 +2083,47 @@ local UpdateCast
 -- bar copies what that bar is told (values, text and icon may be hidden
 -- numbers: a bar and a text may show those) and the game's bar is made
 -- invisible.
+-- (Hooks can never be taken off again: each of the game's bars gets them once, and
+-- they work for whichever of our plates uses the bar at that moment.)
+local castOwner, castHooked = {}, {} -- the game's cast bar -> our plate / true
 local function MirrorHooks(np, cb)
-    if np.castMirrorHooked then return end
-    np.castMirrorHooked = true
-    local cf = EnsureCastFrame(np)
+    castOwner[cb] = np
+    EnsureCastFrame(np)
+    if castHooked[cb] then return end
+    castHooked[cb] = true
+    local function Owner()
+        local o = castOwner[cb]
+        return o and o.unit and o.castBar == cb and o or nil
+    end
     local function Hook(obj, fn, handler)
         if obj and obj[fn] then
             pcall(hooksecurefunc, obj, fn, function(_, ...)
+                local o = Owner()
+                if not o then return end
+                local cf = o.castFrame
                 -- the game's bar is being fed: something is cast right now
-                np.castFedAt = GetTime()
-                if np.castMirror then
-                    pcall(handler, ...)
-                elseif not np.castBusy and np.unit and not cf:IsShown() and cb:IsShown() then
-                    np.castBusy = true
-                    pcall(UpdateCast, np)
-                    np.castBusy = false
+                o.castFedAt = GetTime()
+                if o.castMirror then
+                    pcall(handler, cf, ...)
+                elseif not o.castBusy and not cf:IsShown() and cb:IsShown() then
+                    o.castBusy = true
+                    pcall(UpdateCast, o)
+                    o.castBusy = false
                 end
             end)
         end
     end
-    Hook(cb, "SetValue", function(v) cf.sb:SetValue(v) end)
-    Hook(cb, "SetMinMaxValues", function(lo, hi) cf.sb:SetMinMaxValues(lo, hi) end)
-    Hook(cb.Text or cb.text, "SetText", function(t) cf.txt:SetText(t) end)
-    Hook(cb.Icon or cb.icon, "SetTexture", function(t) cf.icon:SetTexture(t) end)
+    Hook(cb, "SetValue", function(cf, v) cf.sb:SetValue(v) end)
+    Hook(cb, "SetMinMaxValues", function(cf, lo, hi) cf.sb:SetMinMaxValues(lo, hi) end)
+    Hook(cb.Text or cb.text, "SetText", function(cf, t) cf.txt:SetText(t) end)
+    Hook(cb.Icon or cb.icon, "SetTexture", function(cf, t) cf.icon:SetTexture(t) end)
+    local function Changed()
+        local o = Owner()
+        if o then Later(o, "laterCast", UpdateCast) end
+    end
     pcall(function()
-        cb:HookScript("OnShow", function() Later(np, "laterCast", UpdateCast) end)
-        cb:HookScript("OnHide", function() Later(np, "laterCast", UpdateCast) end)
+        cb:HookScript("OnShow", Changed)
+        cb:HookScript("OnHide", Changed)
     end)
 end
 
@@ -2097,7 +2144,7 @@ UpdateCast = function(np)
             HideGameCast(gb, false)
         end
         if np.castBg then
-            if casting and np.ucCastLow and np.castBar and np.castBar:IsShown() then np.castBg:Show() else np.castBg:Hide() end
+            if casting and np.ucCastLow and np.castBar and np.castBgFor == np.castBar and np.castBar:IsShown() then np.castBg:Show() else np.castBg:Hide() end
         end
     end
     if not unit or not np.root or not np.root:IsShown() then return GameBar() end
@@ -2241,9 +2288,8 @@ PlaceCastBar = function(np)
                 bg.tex:SetAllPoints()
                 bg.tex:SetColorTexture(0, 0, 0, 0.8)
                 np.castBg = bg
-                cb:HookScript("OnShow", function() Later(np, "laterCast", UpdateCast) end)
-                cb:HookScript("OnHide", function() Later(np, "laterCast", UpdateCast) end)
             end
+            np.castBgFor = cb
             bg:SetFrameLevel(np.top:GetFrameLevel() + 11)
             bg:ClearAllPoints()
             bg:SetPoint("TOPLEFT", cb, "TOPLEFT", -1, 1)
@@ -2258,35 +2304,58 @@ PlaceCastBar = function(np)
 end
 
 -- The plate goes away or turns friendly: give the game's frames back.
-local function ResetLayout(plate)
-    local uf = plate and plate.UnitFrame
+local function ResetLayout(plate, uf)
     if not uf then return end
-    for _, f in ipairs(Frames(AuraEntries(uf))) do PlaceGameFrame(f, "default"); HideAlpha(f, false) end
-    local pnp = plate.ucNameplate
-    if pnp then HideMirror(pnp, "debuffs"); HideMirror(pnp, "cc") end
-    for _, f in ipairs(Frames(MarkerEntries(uf))) do PlaceGameFrame(f, "default"); HideAlpha(f, false) end
-    if plate.ucNameplate and plate.ucNameplate.markerFrame then plate.ucNameplate.markerFrame:Hide() end
-    for _, f in ipairs(CrowdControlFrames(uf)) do PlaceGameFrame(f, "default"); HideAlpha(f, false) end
-    local np = plate.ucNameplate
-    if np and np.castBar then
-        PlaceGameFrame(np.castBar, "default")
-        if np.castBar.ucCastHide then
-            np.castBar.ucCastHide = false
-            if not UC.IsRestricted(np.castBar) then pcall(np.castBar.SetAlpha, np.castBar, 1) end
+    HideDefaults(plate, uf, false)
+    local left = false
+    local function Back(f)
+        PlaceGameFrame(f, "default")
+        if f.ucPts then
+            -- the game doesn't let us move it right now (combat): it no longer follows
+            -- our plate, and gets its place back the next time this frame is released
+            left, f.ucNp = true, nil
         end
     end
-    if np and np.castFrame then np.castFrame:Hide() end
+    for _, kind in ipairs({ "debuffs", "marker", "cc" }) do
+        -- (only what was found before can have been moved: no new search)
+        local known = knownFrames[uf] and knownFrames[uf][kind]
+        for _, f in ipairs(known and known.list or {}) do Back(f); HideAlpha(f, false) end
+    end
+    local cb = knownCastBar[uf]
+    if cb then
+        Back(cb)
+        if cb.ucCastHide then
+            cb.ucCastHide = false
+            if not UC.IsRestricted(cb) then pcall(cb.SetAlpha, cb, 1) end
+        end
+    end
     -- the game's own elite badge, hidden while the plate was an enemy's
-    if np and np.eliteHidden then
-        for v in pairs(np.eliteHidden) do
-            v.ucHidden = false
-            v.ucBusy = true; pcall(v.SetAlpha, v, 1); v.ucBusy = false
-        end
+    for _, v in ipairs(knownElite[uf] or {}) do
+        v.ucHidden = false
+        v.ucBusy = true; pcall(v.SetAlpha, v, 1); v.ucBusy = false
     end
+    styled[uf] = left or nil
+end
+
+-- Our own parts of a plate, out of sight and with nothing left of the last enemy.
+-- They are kept: the game never frees a frame, so the plate uses them again for
+-- the next enemy instead of building new ones each time.
+local function PutAway(np)
+    np.unit = nil
+    np.root:Hide()
+    np.root:SetScript("OnUpdate", nil)
+    HideMirror(np, "debuffs"); HideMirror(np, "cc")
+    if np.markerFrame then np.markerFrame:Hide() end
+    if np.castFrame then np.castFrame:Hide() end
+    if np.castBg then np.castBg:Hide() end
+    for _, f in pairs(np.pv or {}) do f:Hide() end
+    np.pvUntil, np.targetSig, np.mirrored, np.placed, np.auraFrames, np.gameElite = nil, nil, nil, nil, nil, nil
+    np.castBar, np.castActive, np.castMirror, np.castFedAt, np.castBusy = nil, nil, nil, nil, nil
+    np.evSpell, np.evCount, np.evLast = nil, nil, nil
 end
 
 local function Refresh(np)
-    np.targetSig, np.foundFrames = nil, nil -- (draw and look up everything anew)
+    np.targetSig = nil -- (draw everything anew)
     HideGameElite(np)
     SyncPositions()
     if np.pvUntil then RefreshPreview(np) end
@@ -2316,37 +2385,89 @@ local function RaiseAuras(plate, np)
     end
 end
 
+local function Release(plate, np)
+    PutAway(np)
+    active[plate] = nil
+    ResetLayout(plate, np.uf)
+    np.uf = nil
+end
+
 local function Add(unit)
     if type(unit) ~= "string" or not unit:find("^nameplate") or not C_NamePlate then return end
     local plate = C_NamePlate.GetNamePlateForUnit(unit)
     if not plate or UC.IsForbidden(plate) then return end
+    local uf, np = plate.UnitFrame, active[plate]
     if not IsEnemy(unit) and not plate.ucForce then
         -- a friendly plate (or one that turned friendly): leave it to the game
-        -- (also a plate that was an enemy's before and is still styled: the game
-        -- reuses plate frames, and nothing of ours may stay hidden on a friendly one)
-        local np = active[plate] or plate.ucNameplate
-        if np then
-            np.unit = nil
-            np.root:Hide(); HideDefaults(plate, false); ResetLayout(plate); active[plate] = nil
-        end
+        -- (also a unit frame that was an enemy's before and still has something hidden
+        -- or moved: the game reuses these, and nothing of ours may stay on a friendly one)
+        if np then Release(plate, np) end
+        if uf and styled[uf] then ResetLayout(plate, uf) end
         return
     end
-    local np = active[plate]
+    if np and np.uf ~= uf then Release(plate, np) end -- (another unit frame of the game on this plate)
+    np = active[plate] or plate.ucNameplate
     if not np then
         np = CreateWidgets(plate)
         np.plate = plate
         plate.ucNameplate = np
+        M.built = (M.built or 0) + 1
     end
     active[plate] = np
-    np.unit = unit
+    np.unit, np.uf = unit, uf
+    if uf then styled[uf] = true end
     np.root:Show()
-    HideDefaults(plate, true)
+    HideDefaults(plate, uf, true)
     Refresh(np)
     RaiseAuras(plate, np)
 end
 
+-- In a big pull (or when you turn around) many plates appear in the same frame.
+-- Dressing one costs far more than anything else here, so only as many as fit in
+-- ADD_BUDGET ms are done at once; the others follow in the next frames, at least
+-- one each. Your target never waits.
+local ADD_BUDGET = 2
+local waiting, waitingOrder = {}, {} -- unit -> true, units in order
+local addFrame, addSpent = 0, 0      -- (what this frame has used so far)
+local function TimedAdd(unit)
+    local t = debugprofilestop and debugprofilestop() or 0
+    Add(unit)
+    addSpent = addSpent + ((debugprofilestop and debugprofilestop() or 0) - t)
+end
+local function Appear(unit)
+    if type(unit) ~= "string" then return end
+    local now = GetTime() -- (the same for everything within one frame)
+    if now ~= addFrame then addFrame, addSpent = now, 0 end
+    if (addSpent < ADD_BUDGET and #waitingOrder == 0) or not IsEnemy(unit) or UC.Clean(UnitIsUnit(unit, "target")) then
+        waiting[unit] = nil
+        TimedAdd(unit)
+    elseif not waiting[unit] then
+        waiting[unit] = true
+        waitingOrder[#waitingOrder + 1] = unit
+    end
+end
+AddWaiting = function(started)
+    if #waitingOrder == 0 then return end
+    local list, done = waitingOrder, 0
+    waitingOrder = {}
+    for i = 1, #list do
+        local unit = list[i]
+        if waiting[unit] then
+            if done > 0 and (not started or debugprofilestop() - started >= ADD_BUDGET) then
+                waitingOrder[#waitingOrder + 1] = unit
+            else
+                waiting[unit] = nil
+                done = done + 1
+                local ok, err = pcall(Add, unit)
+                if not ok then geterrorhandler()(err) end
+            end
+        end
+    end
+end
+
 local function Remove(unit)
     if type(unit) ~= "string" or not unit:find("^nameplate") or not C_NamePlate then return end
+    waiting[unit] = nil
     local plate = C_NamePlate.GetNamePlateForUnit(unit)
     local np = plate and active[plate]
     if not np then
@@ -2356,13 +2477,7 @@ local function Remove(unit)
         end
     end
     if plate then plate.ucForce = nil end
-    if not np then return end
-    np.unit = nil
-    np.root:Hide()
-    np.root:SetScript("OnUpdate", nil)
-    HideDefaults(plate, false)
-    ResetLayout(plate)
-    active[plate] = nil
+    if np then Release(plate, np) end
 end
 
 local function ForEach(fn)
@@ -2378,7 +2493,7 @@ events:SetScript("OnEvent", function(_, event, unit, castGUID, spellID)
         return
     end
     if event == "NAME_PLATE_UNIT_ADDED" then
-        Add(unit)
+        Appear(unit)
     elseif event == "NAME_PLATE_UNIT_REMOVED" then
         Remove(unit)
     elseif event == "PLAYER_TARGET_CHANGED" then
@@ -2392,7 +2507,7 @@ events:SetScript("OnEvent", function(_, event, unit, castGUID, spellID)
             if np.unit and np.unit == unit then UpdateInfo(np) end
         end
     elseif event == "UNIT_FACTION" then
-        Add(unit)
+        Appear(unit)
     elseif event:find("^UNIT_SPELLCAST") then
         for _, np in pairs(active) do
             if np.unit and np.unit == unit then
@@ -2428,9 +2543,8 @@ events:SetScript("OnEvent", function(_, event, unit, castGUID, spellID)
             end
         end
     elseif event == "RAID_TARGET_UPDATE" then
-        ForEach(Restack)
-        -- the game updates its own marker a moment later: look again then
-        ForEach(function(np) Later(np, "laterMark", Restack) end)
+        -- (in the next frames: the game updates its own marker a moment later)
+        ForEach(function(np) Later(np, "laterStack", Restack) end)
     elseif event == "UNIT_TARGET" or event == "UNIT_FLAGS" or event == "UNIT_THREAT_SITUATION_UPDATE" or event == "UNIT_THREAT_LIST_UPDATE" then
         for _, np in pairs(active) do
             if np.unit and (np.unit == unit or not unit) then Later(np, "laterTarget", ApplyTarget) end
@@ -2901,7 +3015,7 @@ function M:Enable()
                 -- the game re-anchors its icons by itself now and then (mostly in combat): put them back
                 if np.placed then
                     for f in pairs(np.placed) do
-                        if f.ucPos and f.ucPut then f:ucPut() end
+                        if f.ucPos and f.ucNp == np and f.ucPut then f:ucPut() end
                     end
                 end
             end
@@ -2932,7 +3046,7 @@ function M:Enable()
     -- plates that already exist
     if C_NamePlate and C_NamePlate.GetNamePlates then
         for _, plate in ipairs(C_NamePlate.GetNamePlates()) do
-            Add(plate.namePlateUnitToken)
+            Appear(plate.namePlateUnitToken)
         end
     end
 end
@@ -2940,17 +3054,13 @@ end
 function M:Disable()
     events:UnregisterAllEvents()
     events:SetScript("OnUpdate", nil)
-    for plate, np in pairs(active) do
-        np.root:Hide()
-        np.root:SetScript("OnUpdate", nil)
-        HideDefaults(plate, false)
-        ResetLayout(plate)
-        active[plate] = nil
-    end
+    wipe(waiting); wipe(waitingOrder)
+    for plate, np in pairs(active) do Release(plate, np) end
 end
 
 -- After a setting changed (style, colour, size, texts, ...).
 function M:ApplySettings()
+    ForEach(function(np) Forget(np.uf) end) -- (look everything up anew)
     ForEach(Refresh)
 end
 
@@ -2965,6 +3075,14 @@ function M:SetDebuffFilter(text)
     ForEach(function(np) HideNative(np); np.nc = nil end)
     ForEach(Refresh)
     UC:Print("Debuff row filter now: " .. NativeFilter("debuffs"))
+end
+
+UC.perfFrames["nameplates"] = events
+UC.perfFrames["nameplate queue"] = laterFrame
+UC.perfStats[#UC.perfStats + 1] = function()
+    local n = 0
+    for _ in pairs(active) do n = n + 1 end
+    return string.format("nameplates: %d styled now, %d built since login, %d waiting", n, M.built or 0, #waitingOrder)
 end
 
 UC:RegisterModule("Nameplates", M)

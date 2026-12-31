@@ -280,7 +280,35 @@ local function ScanUnit(unit, di)
     carriers[flag] = { name = name, faction = faction }
 end
 
+-- Check: does Forever give enemy flag carriers the unit tokens arena1 /
+-- arena2 like the newer game does? If so a click button set to that token
+-- before a fight would follow a new carrier in combat. Logged when they change.
+local arenaSeen, arenaLines, arenaBG = {}, 0, nil
+local function ProbeArenaUnits()
+    if not UBG.bg then return end
+    if arenaBG ~= UBG.bg then arenaBG, arenaLines = UBG.bg, 0; wipe(arenaSeen) end
+    if arenaLines >= 8 then return end
+    for i = 1, 3 do
+        local u = "arena" .. i
+        local name
+        if UBG.Call(UnitExists, u) then
+            local n1, n2 = UBG.Call(UnitName, u)
+            name = tostring(n1) .. (n2 and n2 ~= "" and (" " .. tostring(n2)) or "")
+        end
+        if arenaSeen[u] ~= (name or false) then
+            arenaSeen[u] = name or false
+            if name or arenaLines > 0 then
+                arenaLines = arenaLines + 1
+                UBG:Log(string.format("Arena unit check: %s=%s; carriers: Alliance flag=%s, Horde flag=%s",
+                    u, tostring(name), tostring(carriers.Alliance and carriers.Alliance.name),
+                    tostring(carriers.Horde and carriers.Horde.name)))
+            end
+        end
+    end
+end
+
 local function ScanCarriers()
+    pcall(ProbeArenaUnits)
     local di = UBG.InBG("DI")
     if di then
         if not M.db.DI.carrier or carriers.Center.name then return end
@@ -311,6 +339,11 @@ end
 -- name that was set last). The buttons sit on UIParent at the row's
 -- place, so the panel itself never becomes locked in combat.
 local targetButtons = {}
+-- The game doesn't let addons change a secure button in combat at all (a
+-- secure snippet can't read names the addon wrote: Michael's error, Dec 28).
+-- So the buttons stay over the rows the whole match, and a carrier who took
+-- the flag mid-fight can be clicked as soon as the fight is over.
+local whoData = {}
 local function TargetButton(line)
     local b = targetButtons[line]
     if b then return b end
@@ -319,10 +352,12 @@ local function TargetButton(line)
     b:SetFrameLevel(80)
     b:RegisterForClicks("AnyUp", "AnyDown")
     b:SetAttribute("type", "macro")
+    b:SetAttribute("ubg-line", line)
     b:SetScript("OnEnter", function(self)
-        if not self.who then return end
+        local who = self.who
+        if not who then return end
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
-        GameTooltip:AddLine(string.format(UBG.L.FC_TARGET, self.who), 1, 1, 1)
+        GameTooltip:AddLine(string.format(UBG.L.FC_TARGET, who), 1, 1, 1)
         GameTooltip:Show()
     end)
     b:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -335,15 +370,25 @@ local function TargetButton(line)
 end
 
 local function UpdateTargetButtons()
-    if InCombatLockdown() or not carrierFrame then return end
-    local us = UIParent:GetEffectiveScale()
+    if not carrierFrame then return end
+    local shown = carrierFrame:IsVisible() and not M.testing
+    -- who carries each flag
+    local whos = {}
     for _, line in ipairs({ "Alliance", "Horde" }) do
         local who
-        if carrierFrame:IsVisible() and carrierFrame.values[line]:IsVisible() and not M.testing then
+        if shown and carrierFrame.values[line]:IsVisible() then
             local data = UBG.InBG("DI") and carriers.Center or carriers[line]
             if line == "Horde" and UBG.InBG("DI") then data = nil end
             who = data and data.name
         end
+        whos[line] = who
+        whoData[line] = who
+    end
+    -- the buttons themselves only move out of combat
+    if InCombatLockdown() then return end
+    local us = UIParent:GetEffectiveScale()
+    for _, line in ipairs({ "Alliance", "Horde" }) do
+        local who = whos[line]
         local b = TargetButton(line)
         -- the whole row: from the icon on the left to the frame's right edge
         local fs = carrierFrame.values[line]
@@ -351,14 +396,19 @@ local function UpdateTargetButtons()
         local l, r = icon:GetLeft(), carrierFrame:GetRight()
         local t, bt = icon:GetTop(), icon:GetBottom()
         if t then t, bt = t + 1, bt - 1 end
-        if who and l and r and t and bt then
+        -- with the live name reading the button stays over a visible row even
+        -- without a carrier, so a flag picked up mid-fight can be clicked
+        local keep = shown and fs:IsVisible()
+        if (who or keep) and l and r and t and bt then
             local s = fs:GetEffectiveScale() / us
             b:ClearAllPoints()
             b:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", l * s, t * s)
             b:SetSize(math.max(20, (r - l) * s), math.max(14, (t - bt) * s))
-            if b.who ~= who then
-                b.who = who
-                b:SetAttribute("macrotext", "/targetexact " .. who)
+            local text = who and ("/targetexact " .. who) or ""
+            b.who = who
+            if b.text ~= text then
+                b.text = text
+                b:SetAttribute("macrotext", text)
             end
             b:Show()
         else

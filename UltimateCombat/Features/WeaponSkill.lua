@@ -715,6 +715,7 @@ function M:Enable()
         holder.bg:SetColorTexture(UC.rgb[1], UC.rgb[2], UC.rgb[3], 0.2)
         holder.bg:Hide()
         UC:MakeMovable(holder, self.db, function() return M.moving end)
+        UC.perfFrames["weapon skill"] = holder
         holder:SetScript("OnUpdate", function(_, elapsed)
             Animate(bars[1]); Animate(bars[2]); Animate(bars[3]); Animate(bars[4])
             UpdateBars(elapsed or 0.02)
@@ -765,4 +766,5 @@ function M:SetTest(on)
     if on then self:Test() else self:EndTest() end
 end
 
+UC.perfFrames["weapon skill: events"] = events
 UC:RegisterModule("WeaponSkill", M)

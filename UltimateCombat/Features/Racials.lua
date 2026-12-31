@@ -503,7 +503,14 @@ function M:Enable()
                 M.SaveBuffs()
             else
                 if event == "PLAYER_ENTERING_WORLD" then M.zonedAt = GetTime() end
-                M:ResolveAll()
+                -- (your spells often change several times in a row: look once, a moment later)
+                if not M.resolveLater then
+                    M.resolveLater = true
+                    C_Timer.After(0.2, function()
+                        M.resolveLater = nil
+                        if M.enabled then M:ResolveAll() end
+                    end)
+                end
             end
         end)
     end
@@ -515,6 +522,7 @@ function M:Enable()
     self.watcher:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
     container:Show()
     container:SetScript("OnUpdate", OnUpdate)
+    UC.perfFrames["racials"], UC.perfFrames["racials: events"] = container, self.watcher
 end
 
 function M:Disable()

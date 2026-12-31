@@ -22,7 +22,7 @@
 local ADDON_NAME, UC = ...
 _G.UltimateCombat = UC
 
-UC.version = "0.6.5-beta"
+UC.version = "0.6.6-beta"
 -- Version of the interface class modules talk to. A class module says which
 -- version it was written for (info.api); it works if that is between
 -- API_MIN and API. Add new functions instead of changing existing ones, and
@@ -32,6 +32,8 @@ UC.API_MIN = 1
 
 UC.color = "e6cc80" -- until a class module is active: Ultimate Combat gold
 UC.rgb = { 0.90, 0.80, 0.50 }
+UC.perfFrames = {}    -- label -> frame whose handlers `/uc perf` measures
+UC.perfStats = {}     -- functions that add a line to the `/uc perf` report
 UC.modules = {}       -- active modules (shared features + your class's modules)
 UC.moduleOrder = {}
 UC.classes = {}       -- class token -> info, from UC:RegisterClass()
@@ -109,19 +111,21 @@ function UC.GetCooldownLeft(spell)
     return math.max(0, start + duration - GetTime())
 end
 
--- Searches the player's spellbook for a spell with one of the given names.
--- Returns spellID, name, icon, allIDs (every rank found) - or nil.
-function UC.FindInSpellbook(names)
-    local wanted = {}
-    for _, n in ipairs(names) do if n then wanted[n:lower()] = true end end
-    local firstID, firstName, firstIcon
-    local all = {}
-
-    local function found(id, name, icon)
-        if not firstName then firstID, firstName, firstIcon = id, name, icon end
-        if id then table.insert(all, id) end
-    end
-
+-- Your spellbook as a flat list, in the book's order: { key = name in lower case,
+-- id, name, icon }. Several abilities are looked up one after the other whenever
+-- your spells change, so the book is read once for all of them (kept for the
+-- current frame only, and read again after each change).
+local book, bookFrame
+do
+    local f = CreateFrame("Frame")
+    f:RegisterEvent("SPELLS_CHANGED")
+    f:SetScript("OnEvent", function() book = nil end)
+    UC.perfFrames["spellbook changes"] = f
+end
+local function Spellbook()
+    local now = GetTime() -- (the same for everything within one frame)
+    if book and bookFrame == now then return book end
+    local list = {}
     if C_SpellBook and C_SpellBook.GetNumSpellBookSkillLines and C_SpellBook.GetSpellBookItemInfo then
         -- Modern spellbook API
         local bank = Enum and Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player or 0
@@ -134,8 +138,9 @@ function UC.FindInSpellbook(names)
                     -- "future" spells are shown in the book but not trained yet
                     local future = item and Enum and Enum.SpellBookItemType
                         and item.itemType == Enum.SpellBookItemType.FutureSpell
-                    if name and not future and wanted[name:lower()] then
-                        found(UC.Clean(item.spellID) or UC.Clean(item.actionID), name, UC.Clean(item.iconID))
+                    if name and not future then
+                        list[#list + 1] = { key = name:lower(), id = UC.Clean(item.spellID) or UC.Clean(item.actionID),
+                                            name = name, icon = UC.Clean(item.iconID) }
                     end
                 end
             end
@@ -147,15 +152,31 @@ function UC.FindInSpellbook(names)
             for i = offset + 1, offset + count do
                 local name, _, spellID = GetSpellBookItemName(i, "spell")
                 name = UC.Clean(name)
-                if name and wanted[name:lower()] then
-                    local icon = GetSpellBookItemTexture and UC.Clean(GetSpellBookItemTexture(i, "spell"))
-                    found(UC.Clean(spellID), name, icon)
+                if name then
+                    list[#list + 1] = { key = name:lower(), id = UC.Clean(spellID), name = name,
+                                        icon = GetSpellBookItemTexture and UC.Clean(GetSpellBookItemTexture(i, "spell")) or nil }
                 end
             end
         end
     end
+    book, bookFrame = list, now
+    return list
+end
 
-    if firstName then return firstID, firstName, firstIcon, all end
+-- Searches the player's spellbook for a spell with one of the given names.
+-- Returns spellID, name, icon, allIDs (every rank found) - or nil.
+function UC.FindInSpellbook(names)
+    local wanted = {}
+    for _, n in ipairs(names) do if n then wanted[n:lower()] = true end end
+    local first
+    local all = {}
+    for _, spell in ipairs(Spellbook()) do
+        if wanted[spell.key] then
+            first = first or spell
+            if spell.id then all[#all + 1] = spell.id end
+        end
+    end
+    if first then return first.id, first.name, first.icon, all end
 end
 
 -- Your buff list, read once and shared by everything that asks (racials and
@@ -173,6 +194,7 @@ do
     f:RegisterEvent("PLAYER_REGEN_ENABLED")
     f:RegisterEvent("PLAYER_ENTERING_WORLD")
     f:SetScript("OnEvent", function() buffs = nil end)
+    UC.perfFrames["buff changes"] = f
 end
 local function PlayerBuffs()
     local now = GetTime()
@@ -874,6 +896,8 @@ do
             end
         end)
     end)
+    UC.perfFrames["kills: finishers"], UC.perfFrames["kills: hits"] = frame, result
+    UC.perfFrames["kills: nameplates"], UC.perfFrames["kills: experience"] = plates, xp
     local dbgAt = 0
     frame:SetScript("OnUpdate", function(_, e)
         elapsed = elapsed + e
@@ -1866,12 +1890,125 @@ function UC.PrintCharInfo()
     if n == 0 then UC:Print("  no function with a ruleset / last name hint found") end
 end
 
+-- /uc perf: which part of the addon takes the time when the game stutters. The first
+-- call starts measuring, the second one shows the result. The handlers of our frames
+-- are wrapped only while it runs, so it costs nothing the rest of the time.
+do
+    local SPIKE = 5       -- ms in one frame that count as a spike (as in the game's own profiler)
+    local KEEP = 12       -- the worst frames that are listed
+    local perf
+    local function Metric(name)
+        local id = Enum and Enum.AddOnProfilerMetric and Enum.AddOnProfilerMetric[name]
+        if not id or not C_AddOnProfiler or not C_AddOnProfiler.GetAddOnMetric then return nil end
+        local ok, v = pcall(C_AddOnProfiler.GetAddOnMetric, "UltimateCombat", id)
+        return ok and type(v) == "number" and not UC.IsSecret(v) and v or nil
+    end
+    local function Close(frame) -- a frame is over: is it one of the worst?
+        if not frame or frame.total < 1 then return end
+        local w = perf.worst
+        w[#w + 1] = frame
+        table.sort(w, function(a, b) return a.total > b.total end)
+        w[KEEP + 1] = nil
+    end
+    local function Note(label, ms)
+        local now = GetTime()
+        if not perf.now or perf.now.t ~= now then
+            Close(perf.now)
+            if perf.now and perf.now.total >= SPIKE then perf.spikes = perf.spikes + 1 end
+            perf.now = { t = now, total = 0, parts = {}, count = {} }
+        end
+        local f = perf.now
+        f.total = f.total + ms
+        f.parts[label] = (f.parts[label] or 0) + ms
+        f.count[label] = (f.count[label] or 0) + 1
+        local a = perf.areas[label]
+        if not a then a = { n = 0, sum = 0, max = 0 }; perf.areas[label] = a end
+        a.n, a.sum = a.n + 1, a.sum + ms
+        if ms > a.max then a.max = ms end
+    end
+    local function Wrap(label, frame, script)
+        local old = frame:GetScript(script)
+        if not old then return end
+        local new = function(self, ...)
+            local t = debugprofilestop()
+            old(self, ...)
+            local ms = debugprofilestop() - t
+            if not perf then return end
+            local event = script == "OnEvent" and ... or nil
+            Note(label .. (type(event) == "string" and (" " .. event) or ""), ms)
+        end
+        frame:SetScript(script, new)
+        perf.wrapped[#perf.wrapped + 1] = { frame = frame, script = script, old = old, new = new }
+    end
+    local function Text(frame)
+        local list = {}
+        for label in pairs(frame.parts) do list[#list + 1] = label end
+        table.sort(list, function(a, b) return frame.parts[a] > frame.parts[b] end)
+        local out = {}
+        for i = 1, math.min(4, #list) do
+            out[i] = string.format("%s %.1f (%dx)", list[i], frame.parts[list[i]], frame.count[list[i]])
+        end
+        return table.concat(out, ", ")
+    end
+
+    function UC:PerfRunning() return perf ~= nil end
+    function UC:PerfStart()
+        if not debugprofilestop then UC:Print("No timer in this client."); return end
+        perf = { start = GetTime(), areas = {}, worst = {}, wrapped = {}, spikes = 0,
+                 over5 = Metric("CountTimeOver5Ms"), over10 = Metric("CountTimeOver10Ms") }
+        for label, frame in pairs(UC.perfFrames) do
+            Wrap(label, frame, "OnEvent"); Wrap(label, frame, "OnUpdate")
+        end
+        UC:Print("Measuring. Play until the game stutters, then type /uc perf again.")
+    end
+    function UC:PerfReport()
+        local p = perf
+        for _, w in ipairs(p.wrapped) do
+            -- (a handler that was set anew in the meantime stays)
+            if w.frame:GetScript(w.script) == w.new then w.frame:SetScript(w.script, w.old) end
+        end
+        Close(p.now)
+        if p.now and p.now.total >= SPIKE then p.spikes = p.spikes + 1 end
+        perf = nil
+        UC:Print(string.format("Ultimate Combat %s, measured %.0f seconds", tostring(UC.version), GetTime() - p.start))
+        UC:Print(string.format("frames over %d ms: %d seen here", SPIKE, p.spikes))
+        local o5, o10, peak = Metric("CountTimeOver5Ms"), Metric("CountTimeOver10Ms"), Metric("PeakTime")
+        if o5 and p.over5 then
+            UC:Print(string.format("game's profiler: %d over 5 ms, %d over 10 ms in this time; peak since login %.1f ms",
+                o5 - p.over5, (o10 or 0) - (p.over10 or 0), peak or 0))
+        end
+        for _, fn in ipairs(UC.perfStats) do
+            local ok, line = pcall(fn)
+            if ok and line then UC:Print(line) end
+        end
+        UC:Print(" ")
+        UC:Print("Worst frames (ms):")
+        for i, f in ipairs(p.worst) do
+            UC:Print(string.format("%2d. %.1f at %.0f s: %s", i, f.total, f.t - p.start, Text(f)))
+        end
+        if #p.worst == 0 then UC:Print("none over 1 ms") end
+        UC:Print(" ")
+        UC:Print("Parts (total ms, calls, longest call):")
+        local list = {}
+        for label in pairs(p.areas) do list[#list + 1] = label end
+        table.sort(list, function(a, b) return p.areas[a].sum > p.areas[b].sum end)
+        for i = 1, math.min(25, #list) do
+            local a = p.areas[list[i]]
+            UC:Print(string.format("%s: %.1f, %d, %.2f", list[i], a.sum, a.n, a.max))
+        end
+    end
+end
+
 local LOGGED = { plateparts = "Nameplate parts", castinfo = "Cast bar", levelcolor = "Level colour",
                  cdm = "Cooldown manager", ccinfo = "Crowd control", ctcvars = "Combat text settings", skills = "Weapon skills",
                  racials = "Racials", charinfo = "Character info", fontinfo = "Combat font" }
 local HandleSlashInner
 function UC.HandleSlash(input)
     local cmd = (input or ""):lower():match("^(%S*)")
+    if cmd == "perf" then
+        if not UC:PerfRunning() then return UC:PerfStart() end
+        return UC:RunLogged("Performance", UC.PerfReport, UC)
+    end
     if LOGGED[cmd] and not UC.logBuffer then return UC:RunLogged(LOGGED[cmd], HandleSlashInner, input) end
     return HandleSlashInner(input)
 end

@@ -205,6 +205,7 @@ local function EnsureRoot()
     root:HookScript("OnDragStop", function() if UC.RefreshSettings then UC:RefreshSettings() end end)
     UC:AddMoverBackground(root)
     root:SetScript("OnUpdate", function(_, dt) OnUpdate(dt) end)
+    UC.perfFrames["spell alerts"] = root
 end
 
 local function LayoutPiece(p)

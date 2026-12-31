@@ -804,6 +804,7 @@ end
 pcall(f.RegisterUnitEvent, f, "UNIT_SPELLCAST_SUCCEEDED", "pet")
 pcall(f.RegisterUnitEvent, f, "UNIT_SPELLCAST_CHANNEL_START", "player")
 pcall(f.RegisterUnitEvent, f, "UNIT_SPELLCAST_CHANNEL_STOP", "player")
+UC.perfFrames["combat text: whose hit"] = f
 f:SetScript("OnEvent", function(_, event, a)
     if event == "DAMAGE_METER_COMBAT_SESSION_UPDATED" then
         OnMeterUpdate(a)
